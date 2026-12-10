@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Doorknob</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#000; --side:#0a0a0b; --surface:#1c1c1e; --surface2:#2c2c2e; --surface3:#3a3a3c; --sheet:#141416;
+    --line:rgba(255,255,255,.08); --text:#f5f5f7; --text2:#a1a1a6; --text3:#6e6e73;
+    --blue:#0a84ff; --green:#30d158; --red:#ff453a; --amber:#ff9f0a;
+    --font:-apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    --num:"Montserrat", var(--font);
+    --ease:cubic-bezier(.2,.9,.25,1);
+  }
+  * { box-sizing:border-box; margin:0; }
+  html { color-scheme:dark; }
+  body { background:var(--bg); color:var(--text); font:15px/1.45 var(--font); -webkit-font-smoothing:antialiased; min-height:100dvh; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+  input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  [hidden] { display:none !important; }
+
+  /* buttons */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:50px; padding:0 22px; border-radius:14px;
+         font-weight:600; font-size:16px; transition:transform .12s, background .2s, opacity .2s; white-space:nowrap; }
+  .btn:active { transform:scale(.97); }
+  .btn.primary { background:var(--blue); color:#fff; }
+  .btn.primary:hover { background:#2a93ff; }
+  .btn.secondary { background:var(--surface2); }
+  .btn.secondary:hover { background:var(--surface3); }
+  .btn.ghost { color:var(--blue); height:40px; padding:0 10px; font-size:15px; }
+  .btn.danger { background:rgba(255,69,58,.12); color:var(--red); }
+  .btn.danger:hover { background:rgba(255,69,58,.2); }
+  .btn.block { width:100%; }
+  .btn.sm { height:38px; padding:0 14px; font-size:15px; border-radius:11px; }
+  .btn[disabled] { opacity:.4; pointer-events:none; }
+  .icon-btn { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:var(--surface); color:var(--text2); }
+  .icon-btn:hover { background:var(--surface2); color:var(--text); }
+
+  /* knob rendering (same design as the device) */
+  .knob { --d:240px; border-radius:50%; padding:calc(var(--d) * .035); width:max-content; flex:none;
+          background:conic-gradient(from 200deg,#d9d9de,#6e6e73,#f5f5f7,#5a5a5e,#c7c7cc,#6e6e73,#d9d9de);
+          box-shadow:0 18px 50px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.3); }
+  .knob svg { display:block; width:var(--d); height:var(--d); border-radius:50%; }
+
+  /* onboarding screens */
+  .onb { min-height:100dvh; display:grid; align-content:center; justify-items:center; gap:36px; overflow:hidden; /* clip the knob glow */
+         padding:calc(40px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom)); }
+  .hero { position:relative; display:grid; place-items:center; isolation:isolate; }
+  .hero::before { content:""; position:absolute; width:190%; aspect-ratio:1; border-radius:50%; z-index:-1;
+                  background:radial-gradient(closest-side, var(--glow, rgba(10,132,255,.20)), transparent); }
+  .hero .knob { --d:min(52vw, 210px); }
+  .panel { width:100%; max-width:420px; display:grid; gap:22px; }
+  .eyebrow { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); }
+  .panel h1 { font-size:30px; line-height:1.12; font-weight:700; letter-spacing:-.025em; }
+  .lead { color:var(--text2); font-size:16px; }
+  .steps { list-style:none; padding:0; display:grid; gap:14px; counter-reset:s; }
+  .steps li { display:grid; grid-template-columns:26px 1fr; gap:12px; color:var(--text2); }
+  .steps li::before { counter-increment:s; content:counter(s); width:26px; height:26px; border-radius:50%; background:var(--surface2);
+                      color:var(--text); font-weight:600; font-size:13px; display:grid; place-items:center; }
+  .steps b { color:var(--text); font-weight:600; }
+  .row-links { display:flex; gap:4px; flex-wrap:wrap; margin-left:-10px; }
+  .note { background:var(--surface); border-radius:14px; padding:14px 16px; color:var(--text2); font-size:14px; }
+  @media (max-width:899px) and (max-height:760px) {
+    .onb { gap:22px; padding-top:calc(20px + env(safe-area-inset-top)); padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+    .hero .knob { --d:min(40vw, 150px); }
+    .panel { gap:16px; }
+  }
+  @media (min-width:900px) {
+    .onb { grid-template-columns:1fr 1fr; gap:7vw; padding:48px 7vw; justify-items:stretch; align-items:center; }
+    .onb .hero { justify-self:end; margin-right:2vw; }
+    .hero .knob { --d:300px; }
+    .panel h1 { font-size:40px; }
+  }
+
+  /* PIN / code boxes: one real input under the boxes */
+  .pin { position:relative; display:flex; gap:10px; width:max-content; }
+  .pin input { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; border:0; caret-color:transparent; cursor:text; }
+  .cell { width:var(--cw, 56px); height:68px; border-radius:14px; background:var(--surface); border:1.5px solid var(--surface2);
+          display:grid; place-items:center; font:600 30px var(--num); transition:border-color .15s, background .15s; }
+  .cell.active { border-color:var(--blue); background:var(--surface2); }
+  .cell.active:empty::before { content:""; width:2px; height:28px; background:var(--blue); animation:blink 1s steps(1) infinite; }
+  .cell.dot::after { content:""; width:12px; height:12px; border-radius:50%; background:var(--text); }
+  .pin[data-len="6"] { --cw:clamp(40px, 12.4vw, 52px); gap:8px; }
+  .pin[data-len="6"] .cell { height:60px; font-size:26px; }
+  .pin.error .cell { border-color:var(--red); }
+  .pin.error { animation:shake .4s; }
+  @keyframes shake { 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
+  @keyframes blink { 50% { opacity:0; } }
+  .err { color:var(--red); font-size:14px; min-height:20px; }
+  .hint { color:var(--text3); font-size:14px; }
+
+  /* app shell */
+  .side { display:none; }
+  .topbar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px;
+            padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:rgba(0,0,0,.72);
+            backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:16px; }
+  .logo { width:22px; height:22px; border-radius:50%; background:conic-gradient(from 200deg,#d9d9de,#6e6e73,#f5f5f7,#5a5a5e,#c7c7cc); padding:3px; }
+  .logo::after { content:""; display:block; width:100%; height:100%; border-radius:50%; background:#000; box-shadow:inset 0 0 0 2px var(--amber); }
+  .demo-tag { font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--amber); background:rgba(255,159,10,.14); padding:3px 7px; border-radius:6px; }
+  .content { padding:4px 16px calc(100px + env(safe-area-inset-bottom)); max-width:780px; margin:0 auto; }
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:6; display:grid; grid-template-columns:repeat(3,1fr);
+          padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:rgba(22,22,24,.82);
+          backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px); border-top:1px solid var(--line); }
+  .tabs button { display:grid; justify-items:center; gap:2px; padding:6px 0 2px; font-size:11px; font-weight:500; color:var(--text3); }
+  .tabs button.on { color:var(--blue); }
+  .tabs svg.i { width:25px; height:25px; }
+  @media (min-width:900px) {
+    .app { display:grid; grid-template-columns:272px 1fr; }
+    .side { display:flex; flex-direction:column; gap:24px; position:sticky; top:0; height:100dvh; padding:26px 16px 20px;
+            border-right:1px solid var(--line); background:var(--side); }
+    .side .brand { padding:0 8px; }
+    .topbar, .tabs { display:none; }
+    .content { padding:52px 56px 64px; width:100%; }
+  }
+  .knobwrap { display:grid; justify-items:center; gap:16px; }
+  .knobwrap .knob { --d:150px; }
+  .nav { display:grid; gap:2px; }
+  .nav button { display:flex; align-items:center; gap:12px; height:42px; padding:0 12px; border-radius:10px; color:var(--text2); font-weight:500; }
+  .nav button:hover { background:var(--surface); color:var(--text); }
+  .nav button.on { background:var(--surface2); color:var(--text); }
+  .nav .count { margin-left:auto; color:var(--text3); font-size:13px; font-variant-numeric:tabular-nums; }
+  .side .foot { margin-top:auto; }
+
+  .pill { display:inline-flex; align-items:center; gap:8px; height:30px; padding:0 12px; border-radius:999px; background:var(--surface);
+          font-size:13px; color:var(--text2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pill .dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px rgba(48,209,88,.18); }
+  .pill.warn { color:var(--amber); }
+  .pill.warn .dot { background:var(--amber); box-shadow:0 0 0 3px rgba(255,159,10,.18); }
+
+  /* page content */
+  .head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin:14px 0 22px; }
+  .head h1 { font-size:34px; font-weight:700; letter-spacing:-.025em; line-height:1.1; }
+  .sub { color:var(--text2); margin-top:4px; }
+  .head-actions { display:flex; gap:8px; }
+  .search { position:relative; margin-bottom:14px; }
+  .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text3); width:18px; height:18px; }
+  .search input { width:100%; height:40px; border-radius:11px; border:0; background:var(--surface); padding:0 12px 0 38px; font-size:15px; }
+  .search input:focus { outline:2px solid var(--blue); }
+  .sec-title { font-size:13px; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin:30px 16px 8px; }
+  .group { background:var(--surface); border-radius:16px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:14px; width:100%; min-height:60px; padding:10px 16px; text-align:left; position:relative; color:inherit; }
+  .row + .row::before { content:""; position:absolute; top:0; right:0; left:var(--inset, 70px); border-top:1px solid var(--line); }
+  button.row:hover, label.row:hover { background:rgba(255,255,255,.04); }
+  label.row { cursor:pointer; }
+  .grow { flex:1; min-width:0; }
+  .name { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meta { display:flex; gap:12px; color:var(--text2); font-size:13px; margin-top:2px; flex-wrap:wrap; }
+  .meta span { display:inline-flex; align-items:center; gap:5px; }
+  .meta svg.i { width:14px; height:14px; }
+  .val { color:var(--text2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .chev { color:var(--text3); width:18px; height:18px; }
+  .off-tag { font-size:12px; font-weight:600; color:var(--text2); background:var(--surface2); border-radius:6px; padding:2px 7px; }
+  .row.off .name, .row.off .avatar { opacity:.45; }
+  .avatar { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:600; font-size:15px; flex:none; letter-spacing:.02em; }
+  .tint { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; }
+  .tint svg.i { width:19px; height:19px; }
+  .t-blue { background:rgba(10,132,255,.16); color:var(--blue); }
+  .t-green { background:rgba(48,209,88,.16); color:var(--green); }
+  .t-red { background:rgba(255,69,58,.16); color:var(--red); }
+  .t-amber { background:rgba(255,159,10,.16); color:var(--amber); }
+  .t-gray { background:var(--surface2); color:var(--text2); }
+  .empty { text-align:center; display:grid; justify-items:center; gap:14px; padding:48px 20px; background:var(--surface); border-radius:20px; }
+  .empty .knob { --d:120px; }
+  .empty h2 { font-size:20px; }
+  .footnote { color:var(--text3); font-size:13px; margin:14px 16px 0; }
+
+  /* segmented control */
+  .seg { display:inline-flex; background:var(--surface); border-radius:10px; padding:2px; margin-bottom:18px; max-width:100%; overflow-x:auto; }
+  .seg button { height:32px; padding:0 14px; border-radius:8px; font-size:14px; font-weight:500; color:var(--text2); white-space:nowrap; }
+  .seg button.on { background:var(--surface3); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.4); }
+
+  /* activity */
+  .day { font-size:13px; color:var(--text3); font-weight:600; margin:22px 16px 8px; }
+  .day:first-child { margin-top:0; }
+  .ev { --inset:66px; }
+  .ev .t { font-weight:500; }
+  .ev .t b { font-weight:600; }
+  .ev .meta { margin-top:1px; }
+  .skel { height:60px; background:linear-gradient(90deg,var(--surface) 0%,var(--surface2) 50%,var(--surface) 100%); background-size:200% 100%;
+          animation:skel 1.2s infinite; border-radius:12px; margin-bottom:8px; }
+  @keyframes skel { to { background-position:-200% 0; } }
+
+  /* switch */
+  .switch { appearance:none; -webkit-appearance:none; width:51px; height:31px; border-radius:999px; background:var(--surface3); position:relative;
+            transition:background .2s; flex:none; cursor:pointer; margin:0; }
+  .switch::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff;
+                   transition:transform .25s cubic-bezier(.3,.7,.4,1.2); box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .switch:checked { background:var(--green); }
+  .switch:checked::after { transform:translateX(20px); }
+
+  /* sheet: bottom sheet on phones, side panel on desktop */
+  .backdrop { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .backdrop.open { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; z-index:21; left:0; right:0; bottom:0; max-height:92dvh; display:flex; flex-direction:column; background:var(--sheet);
+           border-radius:24px 24px 0 0; transform:translateY(105%); transition:transform .4s var(--ease); box-shadow:0 -10px 40px rgba(0,0,0,.5); }
+  .sheet.open { transform:none; }
+  .grab { width:38px; height:5px; border-radius:3px; background:var(--surface3); margin:8px auto 0; flex:none; }
+  .sh-head { display:flex; align-items:center; justify-content:space-between; padding:10px 16px 4px 20px; flex:none; }
+  .sh-head h3 { font-size:17px; font-weight:600; }
+  .sh-body { padding:12px 20px calc(28px + env(safe-area-inset-bottom)); overflow:auto; display:grid; gap:18px; }
+  @media (min-width:900px) {
+    .sheet { left:auto; top:0; width:440px; max-height:none; border-radius:0; border-left:1px solid var(--line); transform:translateX(105%); }
+    .grab { display:none; }
+    .sh-head { padding:22px 20px 4px 28px; }
+    .sh-body { padding:14px 28px 32px; }
+  }
+  .sh-hero { display:grid; justify-items:center; gap:10px; text-align:center; padding:4px 0 6px; }
+  .sh-hero h2 { font-size:24px; font-weight:700; letter-spacing:-.02em; word-break:break-word; }
+  .sh-hero .avatar { width:76px; height:76px; font-size:26px; }
+  .sh-hero .knob { --d:170px; }
+  .field { display:grid; gap:8px; }
+  .field > span { font-size:13px; color:var(--text2); font-weight:500; }
+  .input { height:50px; border-radius:12px; background:var(--surface); border:1.5px solid transparent; padding:0 14px; font-size:17px; width:100%; }
+  .input:focus { border-color:var(--blue); outline:none; }
+  .choice { display:flex; gap:14px; align-items:center; text-align:left; padding:16px; border-radius:16px; background:var(--surface); width:100%; }
+  .choice:hover { background:var(--surface2); }
+  .choice .tint { width:46px; height:46px; border-radius:13px; }
+  .choice .meta { display:block; }
+  .bar { height:6px; border-radius:3px; background:var(--surface2); overflow:hidden; }
+  .bar i { display:block; height:100%; width:100%; background:var(--blue); transform-origin:left; transition:transform 1s linear; }
+  .center { text-align:center; }
+  .stack { display:grid; gap:10px; }
+
+  /* dialog and toast */
+  .dialog { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:24px; background:rgba(0,0,0,.6); animation:fade .2s; }
+  .dialog .box { background:#1f1f21; border-radius:20px; max-width:340px; width:100%; padding:24px 20px 16px; display:grid; gap:8px; text-align:center;
+                 animation:pop .25s var(--ease); }
+  .dialog h3 { font-size:18px; }
+  .dialog p { color:var(--text2); margin-bottom:10px; }
+  .dialog .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @keyframes fade { from { opacity:0; } }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } }
+  .toast { position:fixed; z-index:50; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translate(-50%, 20px); opacity:0;
+           background:#2c2c2e; color:var(--text); padding:12px 18px; border-radius:14px; font-weight:500; box-shadow:0 10px 30px rgba(0,0,0,.5);
+           display:flex; align-items:center; gap:10px; transition:opacity .25s, transform .35s var(--ease); pointer-events:none; max-width:calc(100vw - 32px); }
+  .toast.show { opacity:1; transform:translate(-50%, 0); }
+  .toast svg.i { color:var(--green); }
+  @media (min-width:900px) { .toast { bottom:32px; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="backdrop" id="backdrop"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <div class="sh-head"><h3 id="sheetTitle"></h3><button class="icon-btn" data-act="closeSheet" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="sh-body" id="sheetBody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ======================= Protocol (unchanged GATT service) ======================= */
+const UUIDS = {
+  svc:      '00000001-aa55-119f-8e42-3b7c00104a91',
+  session:  '00000001-aa55-119f-8e42-3b7c01104a91',
+  time:     '00000001-aa55-119f-8e42-3b7c02104a91',
+  users:    '00000001-aa55-119f-8e42-3b7c03104a91',
+  userSet:  '00000001-aa55-119f-8e42-3b7c04104a91',
+  userDel:  '00000001-aa55-119f-8e42-3b7c05104a91',
+  pair:     '00000001-aa55-119f-8e42-3b7c06104a91',
+  log:      '00000001-aa55-119f-8e42-3b7c07104a91',
+  adminPin: '00000001-aa55-119f-8e42-3b7c08104a91',
+};
+const MAX_USERS = 100, SESSION_MS = 5 * 60 * 1000, PAIR_S = 60, LOG_CAP = 1024;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hex = bytes => [...bytes].reverse().map(b => b.toString(16).padStart(2, '0')).join(':');
+
+class BleKnob {
+  async connect(onDisconnect) {
+    this.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [UUIDS.svc] }] });
+    this.dev.addEventListener('gattserverdisconnected', onDisconnect);
+    const svc = await (await this.dev.gatt.connect()).getPrimaryService(UUIDS.svc);
+    this.c = {};
+    for (const [k, uuid] of Object.entries(UUIDS)) if (k !== 'svc') this.c[k] = await svc.getCharacteristic(uuid);
+  }
+  async auth(code) {
+    try { await this.c.session.writeValue(new TextEncoder().encode(code)); }
+    catch { throw new Error('code'); }
+    const t = new ArrayBuffer(4);
+    new DataView(t).setUint32(0, Math.floor(Date.now() / 1000), true);
+    await this.c.time.writeValue(t);
+    return this.status();
+  }
+  async status() { const dv = await this.c.session.readValue(); return { adminPinSet: dv.getUint8(1) === 1 }; }
+  async setAdminPin(pin) { await this.c.adminPin.writeValue(new TextEncoder().encode(pin)); }
+  async listUsers() {
+    // Paged: a BLE value is at most 512 bytes (15 users), so restart the cursor and read until empty.
+    await this.c.users.writeValue(new Uint8Array([0]));
+    const out = [];
+    for (;;) {
+      const dv = await this.c.users.readValue();
+      if (!dv.byteLength) break;
+      for (let o = 0; o + 34 <= dv.byteLength; o += 34) {
+        const f = dv.getUint8(o + 1);
+        const label = new TextDecoder().decode(new Uint8Array(dv.buffer, dv.byteOffset + o + 8, 24)).replace(/\0.*$/s, '');
+        out.push({ id: dv.getUint8(o), enabled: !!(f & 1), hasAddr: !!(f & 2), hasPin: !!(f & 4),
+                   addr: hex(new Uint8Array(dv.buffer, dv.byteOffset + o + 2, 6)), label });
+      }
+    }
+    return out;
+  }
+  async saveUser({ id, label, pin, clearPin, enabled }) {
+    const enc = new TextEncoder().encode(label);
+    const buf = new Uint8Array(8 + enc.length);
+    buf[0] = id;
+    buf[1] = (enabled ? 1 : 0) | (pin ? 2 : 0) | (clearPin ? 4 : 0);
+    if (pin) buf.set(new TextEncoder().encode(pin), 2);
+    buf.set(enc, 8);
+    await this.c.userSet.writeValue(buf);
+  }
+  async delUser(id) { await this.c.userDel.writeValue(new Uint8Array([id])); }
+  async startPair(onPaired) {
+    this.onPairEv = ev => { const dv = ev.target.value; onPaired(dv.getUint8(0)); };
+    await this.c.pair.startNotifications();
+    this.c.pair.addEventListener('characteristicvaluechanged', this.onPairEv, { once: true });
+    await this.c.pair.writeValue(new Uint8Array([1]));
+  }
+  cancelPair() { if (this.onPairEv) this.c.pair.removeEventListener('characteristicvaluechanged', this.onPairEv); }
+  async readLog() {
+    const off = new ArrayBuffer(4);
+    new DataView(off).setUint32(0, 0, true);
+    await this.c.log.writeValue(off);
+    let csv = '';
+    for (;;) { const dv = await this.c.log.readValue(); if (!dv.byteLength) break; csv += new TextDecoder().decode(dv); }
+    return csv;
+  }
+  disconnect() { if (this.dev?.gatt.connected) this.dev.gatt.disconnect(); }
+}
+
+/* Demo knob: same interface, fake data, no Bluetooth */
+class MockKnob {
+  constructor(fresh) {
+    this.demo = true;
+    this.code = fresh ? '2958' : '4821';
+    this.adminPin = fresh ? null : '707070';
+    const now = Math.floor(Date.now() / 1000);
+    this.users = fresh ? [] : [
+      { id: 1, label: 'Alex', enabled: true, addr: 'c4:9a:01:55:2e:7b', pin: '482913' },
+      { id: 2, label: 'Dana', enabled: true, addr: '6f:10:b2:9c:44:01', pin: null },
+      { id: 3, label: 'Sam', enabled: true, addr: null, pin: '135790' },
+      { id: 4, label: 'Cleaning service', enabled: false, addr: null, pin: '246810' },
+      { id: 5, label: 'Mia', enabled: true, addr: '1a:2b:3c:4d:5e:6f', pin: '918273' },
+    ];
+    const e = (min, uid, method, result, rssi = 0) => [now - min * 60, 1, uid, method, result, rssi];
+    this.events = fresh ? [] : [
+      [740, 0, 0, 'setup', 'admin_action', 0], [1320, 0, 0, 'admin', 'admin_action', 0],
+      e(4310, 0, 'admin', 'opened'), e(4308, 1, 'admin', 'admin_action'), e(4305, 2, 'admin', 'admin_action'),
+      e(3020, 1, 'phone', 'opened', -61), e(2900, 2, 'phone', 'opened', -66), e(2610, 3, 'pin', 'opened'),
+      e(1745, 0, 'pin', 'denied'), e(1744, 0, 'pin', 'denied'), e(1743, 0, 'pin', 'denied'), e(1742, 0, 'pin', 'denied'),
+      e(1741, 0, 'pin', 'denied'), e(1741, 0, 'pin', 'locked'), e(1620, 5, 'phone', 'opened', -58),
+      e(1450, 1, 'pin', 'opened'), e(1390, 0, 'phone', 'no_phone'), e(1388, 2, 'pin', 'opened'),
+      e(380, 0, 'admin', 'opened'), e(377, 4, 'admin', 'admin_action'), e(300, 0, 'pin', 'denied'),
+      e(142, 3, 'pin', 'opened'), e(140, 0, 'phone', 'no_phone'), e(95, 2, 'phone', 'opened', -63),
+      e(12, 1, 'phone', 'opened', -57),
+    ];
+  }
+  log(uid, method, result) { this.events.push([Math.floor(Date.now() / 1000), 1, uid, method, result, 0]); }
+  async connect() { await sleep(700); }
+  async auth(code) {
+    await sleep(350);
+    if (code !== this.code) throw new Error('code');
+    this.log(0, 'admin', 'admin_action');
+    return { adminPinSet: !!this.adminPin };
+  }
+  taken(pin, exceptId) { return this.users.some(u => u.id !== exceptId && u.pin === pin); }
+  async setAdminPin(pin) {
+    await sleep(300);
+    if (this.taken(pin)) throw new Error('dup');
+    this.log(0, this.adminPin ? 'admin' : 'setup', 'admin_action');
+    this.adminPin = pin;
+  }
+  async listUsers() {
+    await sleep(150);
+    return this.users.map(u => ({ id: u.id, label: u.label, enabled: u.enabled, hasAddr: !!u.addr, hasPin: !!u.pin, addr: u.addr || '' }));
+  }
+  async saveUser({ id, label, pin, clearPin, enabled }) {
+    await sleep(300);
+    if (pin && (this.taken(pin, id) || pin === this.adminPin)) throw new Error('dup');
+    let u = this.users.find(x => x.id === id);
+    if (!u) { u = { id, addr: null, pin: null }; this.users.push(u); this.users.sort((a, b) => a.id - b.id); }
+    Object.assign(u, { label, enabled });
+    if (clearPin) u.pin = null; else if (pin) u.pin = pin;
+    this.log(id, 'admin', 'admin_action');
+  }
+  async delUser(id) { await sleep(250); this.users = this.users.filter(u => u.id !== id); this.log(id, 'admin', 'admin_action'); }
+  async startPair(onPaired) {
+    await sleep(200);
+    this.pairTimer = setTimeout(() => {
+      const id = freeId(this.users);
+      this.users.push({ id, label: '', enabled: true, addr: '9e:31:c0:7a:22:18', pin: null });
+      this.users.sort((a, b) => a.id - b.id);
+      this.log(id, 'admin', 'admin_action');
+      onPaired(id);
+    }, 6000);
+  }
+  cancelPair() { clearTimeout(this.pairTimer); }
+  async readLog() {
+    await sleep(500);
+    return 'time,time_valid,user_id,method,result,rssi\n' + this.events.map(r => r.join(',')).join('\n') + '\n';
+  }
+  disconnect() { this.cancelPair(); }
+}
+
+/* ======================= Helpers ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const freeId = users => { for (let i = 1; i <= MAX_USERS; i++) if (!users.some(u => u.id === i)) return i; return 0; };
+const weak = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
+const bytes = s => new TextEncoder().encode(s).length;
+const nameOf = uid => { const u = app.users.find(x => x.id === uid); return u ? (u.label || `Person ${uid}`) : `Removed person`; };
+const initials = s => (s || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => Array.from(w)[0]).join('').toUpperCase();
+const firstName = u => (u.label || 'this person').trim().split(/\s+/)[0];
+
+const IC = {
+  home: '<path d="M3.5 10.5 12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z"/>',
+  bt: '<path d="M7 7.5 17 16.5 12 21V3l5 4.5L7 16.5"/>',
+  check: '<path d="M4 12.5l5.5 5.5L20 6.5"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  search: '<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
+  door: '<path d="M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01"/><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z"/>',
+  alert: '<path d="M12 3.5 2.5 20.5h19z"/><path d="M12 10v4.5M12 17.6v.1"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+};
+const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const tint = (n, tone) => `<span class="tint t-${tone}">${ic(n)}</span>`;
+const avatar = u => {
+  const h = (u.id * 47) % 360, txt = initials(u.label);
+  return `<span class="avatar" style="background:hsl(${h} 38% 24%);color:hsl(${h} 85% 82%)">${txt ? esc(txt) : ic('users')}</span>`;
+};
+
+/* The knob, drawn like the device (see design/ui-demo.html) */
+function knob(kind, val = '') {
+  const t = (y, s, fs, c, w = 500, ls = 0) => `<text x="120" y="${y}" font-size="${fs}" fill="${c}" font-weight="${w}" letter-spacing="${ls}"
+     text-anchor="middle" dominant-baseline="central" font-family="Montserrat, sans-serif">${esc(s)}</text>`;
+  const g = (n, cy, sz, c, sw = 2.3) => `<g transform="translate(${120 - sz / 2} ${cy - sz / 2}) scale(${sz / 24})" fill="none" stroke="${c}"
+     stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</g>`;
+  const ring = c => `<circle cx="120" cy="120" r="115" fill="none" stroke="${c}" stroke-width="10"/>`;
+  const flood = c => `<circle cx="120" cy="120" r="120" fill="${c}"/>`;
+  const s = {
+    idle: () => ring('#1C1C1E') + g('home', 108, 88, '#636366', 1.8) + t(182, 'Press or turn', 20, '#8E8E93'),
+    admin: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + t(120, val, 64, '#fff', 600, 6) + t(182, 'Admin code', 20, '#8E8E93'),
+    setup: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + t(120, val, 64, '#fff', 600, 6) + t(182, 'Setup code', 20, '#8E8E93'),
+    pairing: () => flood('#0A84FF') + g('bt', 56, 56, '#000') + t(120, val, 50, '#000', 600) + t(182, 'Match? Press', 20, 'rgba(0,0,0,.6)'),
+    paired: () => flood('#30D158') + g('check', 56, 56, '#000', 2.5) + t(120, val, 44, '#000', 600) + t(182, 'Phone paired', 20, 'rgba(0,0,0,.6)'),
+  }[kind]();
+  return `<div class="knob"><svg viewBox="0 0 240 240" role="img" aria-label="Knob screen"><circle cx="120" cy="120" r="120" fill="#000"/>${s}</svg></div>`;
+}
+
+/* PIN boxes: one real numeric input stretched over the boxes */
+const pinDone = {};
+function pinHTML(id, len, { mask = false, label = 'PIN' } = {}) {
+  return `<div class="pin" id="${id}" data-len="${len}" ${mask ? 'data-mask' : ''}>
+    <input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="${len}" aria-label="${esc(label)}">
+    ${'<span class="cell"></span>'.repeat(len)}</div>`;
+}
+function paintPin(pin) {
+  const inp = pin.querySelector('input'), v = inp.value, len = +pin.dataset.len, focus = document.activeElement === inp;
+  pin.querySelectorAll('.cell').forEach((c, i) => {
+    const filled = i < v.length, mask = pin.hasAttribute('data-mask');
+    c.textContent = filled && !mask ? v[i] : '';
+    c.classList.toggle('dot', filled && mask);
+    c.classList.toggle('active', focus && i === Math.min(v.length, len - 1) && v.length < len);
+  });
+}
+function pinError(pin, msg, errEl) {
+  pin.classList.remove('error'); void pin.offsetWidth; pin.classList.add('error');
+  pin.querySelector('input').value = ''; paintPin(pin);
+  if (errEl) errEl.textContent = msg;
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+document.addEventListener('input', e => {
+  const pin = e.target.closest('.pin');
+  if (pin) {
+    const inp = e.target, len = +pin.dataset.len;
+    inp.value = inp.value.replace(/\D/g, '').slice(0, len);
+    pin.classList.remove('error');
+    paintPin(pin);
+    pinInput[pin.id]?.(inp.value);
+    if (inp.value.length === len) pinDone[pin.id]?.(inp.value, pin);
+    return;
+  }
+  if (e.target.id === 'search') { app.query = e.target.value; $('#plist').innerHTML = peopleList(); }
+  if (e.target.id === 'pName') {
+    while (bytes(e.target.value) > 24) e.target.value = Array.from(e.target.value).slice(0, -1).join('');
+    const n = bytes(e.target.value); $('#pNameCount').textContent = n > 18 ? `${24 - n} bytes left` : '';
+  }
+});
+const pinInput = {};
+['focusin', 'focusout'].forEach(t => document.addEventListener(t, e => { const p = e.target.closest?.('.pin'); if (p) paintPin(p); }));
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.innerHTML = ic('check') + esc(msg);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function confirmDialog({ title, body, ok }) {
+  return new Promise(res => {
+    const d = document.createElement('div');
+    d.className = 'dialog';
+    d.innerHTML = `<div class="box" role="alertdialog" aria-labelledby="dlgT"><h3 id="dlgT">${esc(title)}</h3><p>${esc(body)}</p>
+      <div class="btns"><button class="btn secondary" data-v="0">Cancel</button><button class="btn danger" data-v="1">${esc(ok)}</button></div></div>`;
+    d.addEventListener('click', e => {
+      const b = e.target.closest('[data-v]');
+      if (b || e.target === d) { d.remove(); res(b?.dataset.v === '1'); }
+    });
+    document.body.append(d);
+    d.querySelector('[data-v="0"]').focus();
+  });
+}
+
+/* ======================= App state and views ======================= */
+const app = { view: 'connect', tab: 'people', code: '', users: [], log: null, logCsv: '', logLoading: false,
+              filter: 'all', query: '', deadline: 0, connecting: false, reason: '', setupFirst: '', demo: false };
+let knobConn = null;
+const root = $('#root');
+
+function render() {
+  root.innerHTML = { connect: viewConnect, code: viewCode, setup: viewSetup, main: viewMain, ended: viewEnded }[app.view]();
+  root.querySelectorAll('.pin').forEach(paintPin);
+  root.querySelector('.pin input')?.focus();
+}
+
+function viewConnect() {
+  const bt = !!navigator.bluetooth;
+  return `<div class="onb">
+    <div class="hero">${knob('idle')}</div>
+    <div class="panel">
+      <div class="eyebrow"><span class="logo"></span>Doorknob</div>
+      <h1>Manage who can open your door.</h1>
+      <ol class="steps">
+        <li><span><b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.</span></li>
+        <li><span><b>Connect</b>, then type the 4-digit code the knob shows.</span></li>
+      </ol>
+      ${bt ? `<button class="btn primary block" data-act="connect" ${app.connecting ? 'disabled' : ''}>${ic('bt')}${app.connecting ? 'Connecting…' : 'Connect to knob'}</button>`
+           : `<div class="note">This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.</div>`}
+      <div class="row-links"><button class="btn ghost" data-act="demo">Try the demo</button><button class="btn ghost" data-act="demoNew">Demo a new knob</button></div>
+    </div></div>`;
+}
+
+function viewCode() {
+  return `<div class="onb">
+    <div class="hero" style="--glow:rgba(255,159,10,.18)" id="codeKnob">${knob('admin', '––––')}</div>
+    <div class="panel">
+      <div class="eyebrow"><span class="logo"></span>Connected${app.demo ? ' <span class="demo-tag">Demo</span>' : ''}</div>
+      <h1>Enter the code on your knob.</h1>
+      <p class="lead">It’s the 4-digit number under the gear. ${app.demo ? `Demo code: <b style="color:var(--text)">${knobConn.code}</b>.` : ''}</p>
+      ${pinHTML('code', 4, { label: 'Code from the knob' })}
+      <p class="err" id="codeErr"></p>
+      <div class="row-links"><button class="btn ghost" data-act="cancel">Cancel</button></div>
+    </div></div>`;
+}
+pinInput.code = v => { const k = $('#codeKnob'); if (k) k.innerHTML = knob('admin', (v + '––––').slice(0, 4)); };
+pinDone.code = async (v, pin) => {
+  try {
+    const st = await knobConn.auth(v);
+    app.code = v; touch();
+    if (!st.adminPinSet) { app.view = 'setup'; app.setupFirst = ''; render(); return; }
+    await loadUsers();
+    app.view = 'main'; render();
+  } catch (e) {
+    if (++app.codeFails >= 3) return endSession('After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.');
+    pinError(pin, 'That code doesn’t match. Check the knob.', $('#codeErr'));
+  }
+};
+
+function viewSetup() {
+  const again = !!app.setupFirst;
+  return `<div class="onb">
+    <div class="hero" style="--glow:rgba(255,159,10,.18)">${knob('setup', app.code)}</div>
+    <div class="panel">
+      <div class="eyebrow"><span class="logo"></span>New knob · step ${again ? 2 : 1} of 2</div>
+      <h1>${again ? 'Enter it again.' : 'Create an admin PIN.'}</h1>
+      <p class="lead">${again ? 'To make sure it’s right.' : 'You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.'}</p>
+      ${pinHTML('setupPin', 6, { mask: true, label: again ? 'Repeat admin PIN' : 'New admin PIN' })}
+      <p class="err" id="setupErr"></p>
+    </div></div>`;
+}
+pinDone.setupPin = (v, pin) => adminPinStep(v, pin, $('#setupErr'), () => { app.setupFirst = ''; render(); }, async () => {
+  await loadUsers(); app.view = 'main'; render(); toast('Admin PIN set. Now add the first person.');
+}, () => { render(); });
+
+/* shared by first setup and "Change admin PIN": first entry, then repeat */
+async function adminPinStep(v, pin, errEl, restart, done, next) {
+  if (!app.setupFirst) {
+    if (weak(v)) return pinError(pin, 'Too easy to guess. Pick another.', errEl);
+    app.setupFirst = v; return next();
+  }
+  if (v !== app.setupFirst) { app.setupFirst = ''; restart(); return setTimeout(() => { const p = document.querySelector('.pin'); p && pinError(p, 'The PINs didn’t match. Start again.', p.parentElement.querySelector('.err')); }, 0); }
+  try { await knobConn.setAdminPin(v); app.setupFirst = ''; touch(); done(); }
+  catch { app.setupFirst = ''; restart(); setTimeout(() => { const p = document.querySelector('#sheet.open .pin') || document.querySelector('.pin'); p && pinError(p, 'Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)', p.parentElement.querySelector('.err')); }, 0); }
+}
+
+function viewEnded() {
+  return `<div class="onb">
+    <div class="hero" style="--glow:rgba(120,120,130,.14)">${knob('idle')}</div>
+    <div class="panel">
+      <div class="eyebrow"><span class="logo"></span>Doorknob</div>
+      <h1>Session ended.</h1>
+      <p class="lead">${esc(app.reason)}</p>
+      <button class="btn primary block" data-act="restart">Connect again</button>
+    </div></div>`;
+}
+
+/* ---------- main app ---------- */
+const TABS = [['people', 'users', 'People'], ['activity', 'activity', 'Activity'], ['settings', 'gear', 'Settings']];
+function pill() { return `<span class="pill js-pill"><span class="dot"></span><span class="js-timer">${timerText()}</span></span>`; }
+function timerText() {
+  const s = Math.max(0, Math.ceil((app.deadline - Date.now()) / 1000));
+  return `Connected · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function viewMain() {
+  const nav = side => TABS.map(([k, i, l]) => `<button class="${app.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" ${app.tab === k ? 'aria-current="page"' : ''}>
+      ${ic(i)}<span>${l}</span>${side && k === 'people' ? `<span class="count">${app.users.length}</span>` : ''}</button>`).join('');
+  const demo = app.demo ? '<span class="demo-tag">DEMO</span>' : '';
+  return `<div class="app">
+    <aside class="side">
+      <div class="brand"><span class="logo"></span>Doorknob ${demo}</div>
+      <div class="knobwrap">${knob('admin', app.code)}${pill()}</div>
+      <nav class="nav">${nav(true)}</nav>
+      <div class="foot"><button class="btn secondary sm block" data-act="end">${ic('logout')} End session</button></div>
+    </aside>
+    <header class="topbar"><div class="brand"><span class="logo"></span>Doorknob ${demo}</div>${pill()}</header>
+    <main class="content" id="content">${viewTab()}</main>
+    <nav class="tabs">${nav(false)}</nav>
+  </div>`;
+}
+const viewTab = () => ({ people: viewPeople, activity: viewActivity, settings: viewSettings })[app.tab]();
+const rerenderTab = () => { const c = $('#content'); if (c) c.innerHTML = viewTab(); };
+
+function viewPeople() {
+  const us = app.users, n = us.length;
+  const phones = us.filter(u => u.hasAddr).length, pins = us.filter(u => u.hasPin).length;
+  if (!n) return `<div class="head"><div><h1>People</h1><p class="sub">No one yet</p></div></div>
+    <div class="empty">${knob('idle')}<h2>No one can open the door yet</h2>
+      <p class="sub">Add people with their phone, a PIN, or both.</p>
+      <button class="btn primary" data-act="add">${ic('plus')} Add the first person</button></div>`;
+  return `<div class="head"><div><h1>People</h1><p class="sub">${n} of ${MAX_USERS} · ${phones} with phone · ${pins} with PIN</p></div>
+      <button class="btn primary sm" data-act="add" ${n >= MAX_USERS ? 'disabled' : ''}>${ic('plus')} Add</button></div>
+    ${n > 6 ? `<label class="search">${ic('search')}<input id="search" type="search" placeholder="Search" value="${esc(app.query)}" autocomplete="off"></label>` : ''}
+    <div class="group" id="plist">${peopleList()}</div>`;
+}
+function peopleList() {
+  const q = app.query.trim().toLowerCase();
+  const list = app.users.filter(u => !q || (u.label || '').toLowerCase().includes(q));
+  if (!list.length) return `<div class="row"><span class="sub">No one matches “${esc(app.query)}”.</span></div>`;
+  return list.map(u => `<button class="row ${u.enabled ? '' : 'off'}" data-act="person" data-id="${u.id}">
+      ${avatar(u)}<span class="grow"><span class="name" style="display:block">${esc(u.label || 'Unnamed')}</span>
+      <span class="meta">${u.hasAddr ? `<span>${ic('phone')}Phone</span>` : ''}${u.hasPin ? `<span>${ic('key')}PIN</span>` : ''}
+        ${!u.hasAddr && !u.hasPin ? '<span>No way in yet</span>' : ''}</span></span>
+      ${u.enabled ? '' : '<span class="off-tag">Paused</span>'}${ic('chev', 'chev')}</button>`).join('');
+}
+
+/* ---------- activity ---------- */
+const FILTERS = [['all', 'All'], ['opened', 'Opened'], ['refused', 'Refused'], ['admin', 'Admin']];
+function parseLog(csv) {
+  return csv.trim().split('\n').slice(1).filter(Boolean).map(l => {
+    const [time, valid, uid, method, result, rssi] = l.split(',');
+    return { time: +time, valid: valid === '1', uid: +uid, method, result, rssi: +rssi };
+  }).reverse();
+}
+const signal = r => `${r >= -60 ? 'Strong' : r >= -70 ? 'Good' : 'Weak'} signal · ${r} dBm`;
+function describe(e) {
+  const who = `<b>${esc(nameOf(e.uid))}</b>`;
+  if (e.result === 'opened' && e.method === 'phone') return { i: 'door', tone: 'green', t: `${who} opened with phone`, d: signal(e.rssi) };
+  if (e.result === 'opened' && e.method === 'pin') return { i: 'door', tone: 'green', t: `${who} opened with PIN` };
+  if (e.result === 'opened') return { i: 'shield', tone: 'amber', t: 'Admin mode started on the knob' };
+  if (e.result === 'denied' && e.method === 'admin') return { i: 'alert', tone: 'red', t: 'Wrong admin code', d: 'Typed on an admin page' };
+  if (e.result === 'denied') return { i: 'alert', tone: 'red', t: 'Wrong PIN' };
+  if (e.result === 'locked') return { i: 'lock', tone: 'red', t: 'PIN entry locked', d: 'Too many wrong PINs in a row' };
+  if (e.result === 'no_phone') return { i: 'bt', tone: 'gray', t: 'No phone nearby', d: 'Knob pressed, no paired phone close enough' };
+  if (e.method === 'setup') return { i: 'shield', tone: 'amber', t: 'Admin PIN created' };
+  return e.uid ? { i: 'gear', tone: 'amber', t: `Updated ${who}` } : { i: 'gear', tone: 'amber', t: 'Settings changed', d: 'Clock, admin PIN or session' };
+}
+const matches = (e, f) => f === 'all' ||
+  (f === 'opened' && e.result === 'opened' && e.method !== 'admin') ||
+  (f === 'refused' && ['denied', 'locked', 'no_phone'].includes(e.result) && e.method !== 'admin') ||
+  (f === 'admin' && (e.method === 'admin' || e.method === 'setup'));
+function dayOf(e) {
+  if (!e.valid) return 'Before the clock was set';
+  const d = new Date(e.time * 1000), today = new Date();
+  const days = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 864e5);
+  return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+}
+const timeOf = e => e.valid ? new Date(e.time * 1000).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+                            : `${Math.round(e.time / 60)} min after power-on`;
+function viewActivity() {
+  if (!app.log && !app.logLoading) loadLog();
+  const head = `<div class="head"><div><h1>Activity</h1><p class="sub">${app.log ? `${app.log.length} events kept on the knob` : 'Reading from the knob…'}</p></div>
+    <div class="head-actions"><button class="icon-btn" data-act="refreshLog" aria-label="Refresh">${ic('refresh')}</button>
+    <button class="btn secondary sm" data-act="exportLog" ${app.log ? '' : 'disabled'}>${ic('download')} CSV</button></div></div>
+    <div class="seg" role="tablist">${FILTERS.map(([k, l]) => `<button role="tab" aria-selected="${app.filter === k}" class="${app.filter === k ? 'on' : ''}" data-act="filter" data-f="${k}">${l}</button>`).join('')}</div>`;
+  if (!app.log) return head + '<div class="skel"></div>'.repeat(6);
+  const list = app.log.filter(e => matches(e, app.filter));
+  if (!list.length) return head + `<div class="empty"><h2>Nothing here yet</h2><p class="sub">Events show up as people use the knob.</p></div>`;
+  let html = '', day = null;
+  for (const e of list) {
+    const d = dayOf(e);
+    if (d !== day) { if (day !== null) html += '</div>'; html += `<div class="day">${esc(d)}</div><div class="group">`; day = d; }
+    const x = describe(e);
+    html += `<div class="row ev">${tint(x.i, x.tone)}<div class="grow"><div class="t">${x.t}</div>${x.d ? `<div class="meta">${esc(x.d)}</div>` : ''}</div><span class="val">${esc(timeOf(e))}</span></div>`;
+  }
+  return head + html + '</div>';
+}
+async function loadLog() {
+  app.logLoading = true;
+  try { app.logCsv = await knobConn.readLog(); app.log = parseLog(app.logCsv); }
+  catch { app.log = []; toast('Couldn’t read the activity log'); }
+  app.logLoading = false;
+  if (app.view === 'main' && app.tab === 'activity') rerenderTab();
+}
+
+/* ---------- settings ---------- */
+function viewSettings() {
+  const now = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return `<div class="head"><div><h1>Settings</h1></div></div>
+    <div class="sec-title" style="margin-top:8px">Security</div>
+    <div class="group"><button class="row" data-act="adminPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">Admin PIN</span>
+      <span class="meta">Entered on the knob to start admin mode</span></span><span class="val">Change</span>${ic('chev', 'chev')}</button></div>
+    <div class="sec-title">Knob</div>
+    <div class="group">
+      <div class="row">${tint('clock', 'blue')}<span class="grow"><span class="name" style="display:block">Clock</span><span class="meta">Set from this device when you connected</span></span><span class="val">${now}</span></div>
+      <div class="row">${tint('users', 'green')}<span class="grow"><span class="name" style="display:block">People</span><span class="meta">Phones and PINs</span></span><span class="val">${app.users.length} of ${MAX_USERS}</span></div>
+      <div class="row">${tint('activity', 'gray')}<span class="grow"><span class="name" style="display:block">Activity log</span><span class="meta">Keeps the latest ${LOG_CAP.toLocaleString()} events</span></span><span class="val">${app.log ? app.log.length : '—'}</span></div>
+    </div>
+    <div class="sec-title">Session</div>
+    <div class="group">
+      <div class="row">${tint('shield', 'gray')}<span class="grow"><span class="name" style="display:block">Admin session</span>
+        <span class="meta">Ends after 5 minutes without changes, or when someone presses the knob</span></span></div>
+      <button class="row" data-act="end" style="color:var(--red)">${tint('logout', 'red')}<span class="grow name">End session</span></button>
+    </div>
+    <p class="footnote">Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.</p>`;
+}
+
+/* ---------- sheets ---------- */
+function openSheet(title, html) {
+  $('#sheetTitle').textContent = title;
+  $('#sheetBody').innerHTML = html;
+  $('#sheet').classList.add('open');
+  $('#backdrop').classList.add('open');
+  $('#sheetBody').querySelectorAll('.pin').forEach(paintPin);
+  setTimeout(() => ($('#sheetBody .pin input') || $('#sheet [data-act="closeSheet"]')).focus({ preventScroll: true }), 50);
+}
+function closeSheet() {
+  if (app.pair) cancelPairing();
+  app.setupFirst = '';
+  $('#sheet').classList.remove('open');
+  $('#backdrop').classList.remove('open');
+}
+
+function openPerson(id) {
+  const u = app.users.find(x => x.id === id);
+  if (!u) return;
+  app.edit = { id, clearPin: false };
+  openSheet('Person', `
+    <div class="sh-hero">${avatar(u)}<h2>${esc(u.label || 'Unnamed')}</h2></div>
+    <label class="field"><span>Name</span><input class="input" id="pName" value="${esc(u.label)}" autocomplete="off" placeholder="e.g. Alex"><small class="hint" id="pNameCount"></small></label>
+    <div class="group">
+      <label class="row">${tint('door', 'green')}<span class="grow"><span class="name" style="display:block">Can open the door</span><span class="meta">Turn off to pause without removing</span></span>
+        <input type="checkbox" class="switch" id="pEnabled" ${u.enabled ? 'checked' : ''}></label>
+      <div class="row">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">${u.hasAddr ? 'Phone paired' : 'No phone'}</span>
+        <span class="meta">${u.hasAddr ? 'Opens when they press the knob nearby' : 'Phones are added by pairing a new person'}</span></span></div>
+      <div class="row">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">PIN</span><span class="meta" id="pPinState">${u.hasPin ? 'Set' : 'Not set'}</span></span>
+        <button class="btn ghost" data-act="pinEdit">${u.hasPin ? 'Change' : 'Add PIN'}</button></div>
+    </div>
+    <div class="field" id="pinBox" hidden><span>New 6-digit PIN</span>${pinHTML('pPin', 6, { label: 'New PIN' })}
+      <small class="hint">Tell them the PIN yourself. The knob never shows it.</small>
+      ${u.hasPin ? '<button class="btn ghost" data-act="pinClear" style="justify-self:start;margin-left:-10px">Remove their PIN instead</button>' : ''}</div>
+    <p class="err" id="pErr"></p>
+    <div class="stack"><button class="btn primary block" data-act="savePerson">Save</button>
+      <button class="btn danger block" data-act="removePerson">${ic('trash')} Remove ${esc(firstName(u))}</button></div>`);
+}
+
+function openAdd() {
+  if (app.users.length >= MAX_USERS) return toast('The knob is full. Remove someone first.');
+  openSheet('Add person', `
+    <p class="lead">How will they open the door?</p>
+    <div class="stack">
+      <button class="choice" data-act="addPhone">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">With their phone</span>
+        <span class="meta">They press the knob with the phone in a pocket. No app needed.</span></span>${ic('chev', 'chev')}</button>
+      <button class="choice" data-act="addPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">With a PIN only</span>
+        <span class="meta">They turn the ring and enter 6 digits. Good for guests.</span></span>${ic('chev', 'chev')}</button>
+    </div>`);
+}
+
+async function startPairing() {
+  openSheet('Pair a phone', `
+    <div class="sh-hero">${knob('pairing', '••••••')}</div>
+    <ol class="steps">
+      <li><span>On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.</span></li>
+      <li><span>Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.</span></li>
+    </ol>
+    <div class="stack"><div class="bar"><i id="pairBar"></i></div><p class="hint center" id="pairLeft">Knob is visible for ${PAIR_S} s</p></div>
+    <button class="btn secondary block" data-act="closeSheet">Cancel</button>`);
+  app.pair = { left: PAIR_S };
+  try { await knobConn.startPair(onPaired); touch(); }
+  catch { cancelPairing(); return openSheet('Pair a phone', `<p class="lead">The knob didn’t start pairing.</p><button class="btn primary block" data-act="addPhone">Try again</button>`); }
+  if (!app.pair) return;
+  app.pair.timer = setInterval(() => {
+    if (!app.pair) return;
+    app.pair.left--;
+    const bar = $('#pairBar'), left = $('#pairLeft');
+    if (bar) bar.style.transform = `scaleX(${app.pair.left / PAIR_S})`;
+    if (left) left.textContent = `${app.pair.left} s left`;
+    if (app.pair.left <= 0) {
+      cancelPairing();
+      openSheet('Pair a phone', `<div class="sh-hero">${knob('admin', app.code)}<h2>No phone paired</h2><p class="sub">The 60 seconds ran out. Keep the phone close to the knob and try again.</p></div>
+        <button class="btn primary block" data-act="addPhone">Try again</button>`);
+    }
+  }, 1000);
+}
+function cancelPairing() { if (!app.pair) return; clearInterval(app.pair.timer); knobConn?.cancelPair(); app.pair = null; }
+async function onPaired(id) {
+  if (!app.pair) return;
+  cancelPairing(); touch();
+  await loadUsers();
+  app.edit = { id, clearPin: false };
+  openSheet('Phone paired', `
+    <div class="sh-hero">${knob('paired', `Person ${id}`)}<h2>Paired</h2><p class="sub">Give them a name so you know who opened the door.</p></div>
+    <label class="field"><span>Name</span><input class="input" id="pName" autocomplete="off" placeholder="e.g. Dana"><small class="hint" id="pNameCount"></small></label>
+    <div class="field"><span>PIN too (optional)</span>${pinHTML('pPin', 6, { label: 'Optional PIN' })}</div>
+    <p class="err" id="pErr"></p>
+    <button class="btn primary block" data-act="savePerson">Save</button>`);
+  $('#pName').focus();
+}
+function openAddPin() {
+  app.edit = { id: freeId(app.users), clearPin: false, isNew: true };
+  openSheet('Add with PIN', `
+    <label class="field"><span>Name</span><input class="input" id="pName" autocomplete="off" placeholder="e.g. Guest"><small class="hint" id="pNameCount"></small></label>
+    <div class="field"><span>6-digit PIN</span>${pinHTML('pPin', 6, { label: 'PIN' })}<small class="hint">Tell them the PIN yourself. The knob never shows it.</small></div>
+    <p class="err" id="pErr"></p>
+    <button class="btn primary block" data-act="savePerson">Add person</button>`);
+  $('#pName').focus();
+}
+async function savePerson(btn) {
+  const { id, clearPin, isNew } = app.edit;
+  const u = app.users.find(x => x.id === id);
+  const label = $('#pName').value.trim();
+  const enabled = $('#pEnabled') ? $('#pEnabled').checked : true;
+  const pinEl = $('#pPin'), pinOpen = pinEl && !pinEl.closest('[hidden]');
+  const pin = pinOpen ? pinEl.querySelector('input').value : '';
+  const err = $('#pErr');
+  if (pin && pin.length !== 6) return pinError(pinEl, 'The PIN needs 6 digits.', err);
+  if (isNew && !pin) return pinError(pinEl, 'Add a 6-digit PIN.', err);
+  if (pin && weak(pin)) return pinError(pinEl, 'Too easy to guess. Pick another.', err);
+  btn.disabled = true;
+  try {
+    await knobConn.saveUser({ id, label, enabled, pin: pin || null, clearPin: clearPin && !pin });
+    touch(); await loadUsers(); closeSheet(); rerender();
+    toast(isNew ? `${label || 'Person'} added` : u && !u.label && label ? `${label} added` : 'Saved');
+  } catch {
+    btn.disabled = false;
+    if (pin) pinError(pinEl, 'That PIN is already used by someone else or by the admin.', err);
+    else err.textContent = 'The knob didn’t accept the change. Try again.';
+  }
+}
+async function removePerson() {
+  const u = app.users.find(x => x.id === app.edit.id);
+  const name = u.label || 'this person';
+  if (!await confirmDialog({ title: `Remove ${name}?`, body: 'Their phone and PIN stop working right away. This can’t be undone.', ok: 'Remove' })) return;
+  try { await knobConn.delUser(u.id); touch(); await loadUsers(); closeSheet(); rerender(); toast(`${name} removed`); }
+  catch { $('#pErr').textContent = 'The knob didn’t remove them. Try again.'; }
+}
+
+function openAdminPin() {
+  const again = !!app.setupFirst;
+  openSheet('Admin PIN', `
+    <div class="sh-hero">${knob('admin', app.code)}</div>
+    <div class="field"><span>${again ? 'Enter the new PIN again' : 'New 6-digit admin PIN'}</span>${pinHTML('adminPinNew', 6, { mask: true, label: 'New admin PIN' })}
+      <p class="err" id="apErr"></p><small class="hint">It can’t match anyone’s PIN, and nothing easy like 123456.</small></div>`);
+}
+pinDone.adminPinNew = (v, pin) => adminPinStep(v, pin, $('#apErr'), openAdminPin, () => { closeSheet(); toast('Admin PIN changed'); }, openAdminPin);
+
+/* ======================= Session ======================= */
+async function loadUsers() { app.users = await knobConn.listUsers(); }
+function touch() { app.deadline = Date.now() + SESSION_MS; app.log = null; } /* every change adds log events */
+function rerender() { if (app.view === 'main') render(); }
+function endSession(reason) {
+  const k = knobConn; knobConn = null;
+  k?.disconnect();
+  if ($('#sheet').classList.contains('open')) closeSheet();
+  Object.assign(app, { view: reason ? 'ended' : 'connect', reason, code: '', users: [], log: null, logCsv: '', query: '', filter: 'all', tab: 'people', connecting: false, demo: false });
+  render();
+}
+async function connect(k) {
+  app.connecting = true; render();
+  try {
+    await k.connect(() => { if (knobConn === k) endSession('The knob ended the session: it was pressed, timed out, or went out of range.'); });
+    knobConn = k; app.demo = !!k.demo; app.view = 'code'; app.codeFails = 0;
+  } catch (e) {
+    if (e.name !== 'NotFoundError') toast('Couldn’t connect. Is the knob in admin mode and nearby?');
+  }
+  app.connecting = false; render();
+}
+setInterval(() => {
+  if (app.view !== 'main') return;
+  const left = app.deadline - Date.now();
+  if (left <= 0) return endSession('Admin mode timed out after 5 minutes without changes.');
+  document.querySelectorAll('.js-timer').forEach(t => t.textContent = timerText());
+  document.querySelectorAll('.js-pill').forEach(p => p.classList.toggle('warn', left < 60000));
+}, 1000);
+
+/* ======================= Actions ======================= */
+const actions = {
+  connect: () => connect(new BleKnob()),
+  demo: () => connect(new MockKnob(false)),
+  demoNew: () => connect(new MockKnob(true)),
+  cancel: () => endSession(''),
+  restart: () => endSession(''),
+  end: () => endSession('You ended the session. The knob is back to normal.'),
+  tab: d => { app.tab = d.tab; app.query = ''; render(); window.scrollTo(0, 0); },
+  add: openAdd,
+  addPhone: startPairing,
+  addPin: openAddPin,
+  person: d => openPerson(+d.id),
+  closeSheet,
+  pinEdit: () => { const b = $('#pinBox'); b.hidden = false; app.edit.clearPin = false; b.querySelector('input').focus(); },
+  pinClear: () => { app.edit.clearPin = true; $('#pinBox').hidden = true; $('#pPinState').textContent = 'Will be removed when you save'; },
+  savePerson: (d, btn) => savePerson(btn),
+  removePerson,
+  filter: d => { app.filter = d.f; rerenderTab(); },
+  refreshLog: () => { app.log = null; rerenderTab(); },
+  exportLog: () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([app.logCsv], { type: 'text/csv' }));
+    a.download = `doorknob-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  },
+  adminPin: () => { app.setupFirst = ''; openAdminPin(); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el && actions[el.dataset.act]) actions[el.dataset.act](el.dataset, el);
+});
+$('#backdrop').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('open') && !$('.dialog')) closeSheet(); });
+
+render();
+</script>
+</body>
+</html>
