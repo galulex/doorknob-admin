@@ -409,15 +409,842 @@ class MockKnob {
   disconnect() { this.cancelPair(); }
 }
 
+/* ======================= Languages ======================= */
+/* English is the key; the first browser language we have wins, English otherwise. */
+const I18N = {
+"es": {
+"Close": "Cerrar",
+"Knob screen": "Pantalla del pomo",
+"PIN": "PIN",
+"{0} bytes left": "Quedan {0} bytes",
+"Cancel": "Cancelar",
+"Manage who can open your door.": "Decide quién puede abrir tu puerta.",
+"<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.": "<b>En el pomo</b>, gira el anillo e introduce tu PIN de administrador. Un pomo nuevo muestra un código de configuración por sí solo.",
+"<b>Connect</b>, then type the 4-digit code the knob shows.": "<b>Conecta</b> y escribe el código de 4 dígitos que muestra el pomo.",
+"Connecting…": "Conectando…",
+"Connect to knob": "Conectar al pomo",
+"This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.": "Este navegador no puede usar Bluetooth. Usa Chrome en un ordenador o Android, o el navegador Bluefy en iPhone.",
+"Try the demo": "Probar la demo",
+"Demo a new knob": "Demo de un pomo nuevo",
+"Connected": "Conectado",
+"Demo": "Demo",
+"Enter the code on your knob.": "Introduce el código de tu pomo.",
+"It’s the 4-digit number under the gear.": "Es el número de 4 dígitos bajo el engranaje.",
+"Demo code: {0}.": "Código de la demo: {0}.",
+"Code from the knob": "Código del pomo",
+"After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.": "Tras 3 códigos incorrectos, el pomo salió del modo administrador. Vuelve a introducir tu PIN de administrador en el pomo y conecta.",
+"That code doesn’t match. Check the knob.": "Ese código no coincide. Revisa el pomo.",
+"New knob · step {0} of 2": "Pomo nuevo · paso {0} de 2",
+"Enter it again.": "Introdúcelo de nuevo.",
+"Create an admin PIN.": "Crea un PIN de administrador.",
+"To make sure it’s right.": "Para asegurarnos de que es correcto.",
+"You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.": "Lo introducirás en el anillo del pomo cada vez que quieras administrarlo. 6 dígitos, nada fácil como 123456.",
+"Repeat admin PIN": "Repite el PIN de administrador",
+"New admin PIN": "Nuevo PIN de administrador",
+"Admin PIN set. Now add the first person.": "PIN de administrador listo. Ahora añade a la primera persona.",
+"Too easy to guess. Pick another.": "Demasiado fácil de adivinar. Elige otro.",
+"The PINs didn’t match. Start again.": "Los PIN no coinciden. Empieza de nuevo.",
+"Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)": "No se guardó. Acepta la solicitud de emparejamiento Bluetooth en este equipo e inténtalo de nuevo. (Tampoco puede coincidir con el PIN de nadie.)",
+"Session ended.": "Sesión terminada.",
+"Connect again": "Conectar de nuevo",
+"People": "Personas",
+"Activity": "Actividad",
+"Settings": "Ajustes",
+"Connected · {0}": "Conectado · {0}",
+"End session": "Terminar sesión",
+"No one yet": "Nadie todavía",
+"No one can open the door yet": "Nadie puede abrir la puerta todavía",
+"Add people with their phone, a PIN, or both.": "Añade personas con su teléfono, un PIN o ambos.",
+"Add the first person": "Añadir la primera persona",
+"{0} of {1} · {2} with phone · {3} with PIN": "{0} de {1} · {2} con teléfono · {3} con PIN",
+"Add": "Añadir",
+"Search": "Buscar",
+"No one matches “{0}”.": "Nadie coincide con «{0}».",
+"Unnamed": "Sin nombre",
+"Phone": "Teléfono",
+"No way in yet": "Aún sin acceso",
+"Paused": "En pausa",
+"Person {0}": "Persona {0}",
+"Removed person": "Persona eliminada",
+"this person": "esta persona",
+"All": "Todo",
+"Opened": "Aperturas",
+"Refused": "Rechazos",
+"Admin": "Admin",
+"Strong signal": "Señal fuerte",
+"Good signal": "Señal buena",
+"Weak signal": "Señal débil",
+"{0} opened with phone": "{0} abrió con el teléfono",
+"{0} opened with PIN": "{0} abrió con PIN",
+"Admin mode started on the knob": "Modo administrador iniciado en el pomo",
+"Wrong admin code": "Código de administrador incorrecto",
+"Typed on an admin page": "Escrito en una página de administración",
+"Wrong PIN": "PIN incorrecto",
+"PIN entry locked": "Entrada de PIN bloqueada",
+"Too many wrong PINs in a row": "Demasiados PIN incorrectos seguidos",
+"No phone nearby": "Ningún teléfono cerca",
+"Knob pressed, no paired phone close enough": "Pomo pulsado, ningún teléfono emparejado lo bastante cerca",
+"Admin PIN created": "PIN de administrador creado",
+"Updated {0}": "Actualizado: {0}",
+"Settings changed": "Ajustes cambiados",
+"Clock, admin PIN or session": "Reloj, PIN de administrador o sesión",
+"Before the clock was set": "Antes de ajustar el reloj",
+"Today": "Hoy",
+"Yesterday": "Ayer",
+"{0} min after power-on": "{0} min tras el encendido",
+"{0} events kept on the knob": "{0} eventos guardados en el pomo",
+"Reading from the knob…": "Leyendo del pomo…",
+"Refresh": "Actualizar",
+"Nothing here yet": "Aún no hay nada",
+"Events show up as people use the knob.": "Los eventos aparecen a medida que se usa el pomo.",
+"Couldn’t read the activity log": "No se pudo leer el registro de actividad",
+"Security": "Seguridad",
+"Admin PIN": "PIN de administrador",
+"Entered on the knob to start admin mode": "Se introduce en el pomo para iniciar el modo administrador",
+"Change": "Cambiar",
+"Knob": "Pomo",
+"Clock": "Reloj",
+"Set from this device when you connected": "Ajustado desde este dispositivo al conectar",
+"Phones and PINs": "Teléfonos y PIN",
+"{0} of {1}": "{0} de {1}",
+"Activity log": "Registro de actividad",
+"Keeps the latest {0} events": "Guarda los últimos {0} eventos",
+"Session": "Sesión",
+"Admin session": "Sesión de administrador",
+"Ends after 5 minutes without changes, or when someone presses the knob": "Termina tras 5 minutos sin cambios o cuando alguien pulsa el pomo",
+"Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.": "Funciona en Chrome en ordenador o Android, y en el navegador Bluefy en iPhone.",
+"Person": "Persona",
+"Name": "Nombre",
+"e.g. Alex": "p. ej. Alex",
+"e.g. Dana": "p. ej. Dana",
+"e.g. Guest": "p. ej. Invitado",
+"Can open the door": "Puede abrir la puerta",
+"Turn off to pause without removing": "Desactívalo para pausar sin eliminar",
+"Phone paired": "Teléfono emparejado",
+"No phone": "Sin teléfono",
+"Opens when they press the knob nearby": "Abre cuando pulsa el pomo estando cerca",
+"Phones are added by pairing a new person": "Los teléfonos se añaden emparejando una persona nueva",
+"Set": "Configurado",
+"Not set": "Sin configurar",
+"Add PIN": "Añadir PIN",
+"New 6-digit PIN": "Nuevo PIN de 6 dígitos",
+"New PIN": "Nuevo PIN",
+"Tell them the PIN yourself. The knob never shows it.": "Comunícale tú el PIN. El pomo nunca lo muestra.",
+"Remove their PIN instead": "Quitar su PIN en su lugar",
+"Save": "Guardar",
+"Remove {0}": "Eliminar a {0}",
+"The knob is full. Remove someone first.": "El pomo está lleno. Elimina a alguien primero.",
+"Add person": "Añadir persona",
+"How will they open the door?": "¿Cómo abrirá la puerta?",
+"With their phone": "Con su teléfono",
+"They press the knob with the phone in a pocket. No app needed.": "Pulsa el pomo con el teléfono en el bolsillo. Sin app.",
+"With a PIN only": "Solo con PIN",
+"They turn the ring and enter 6 digits. Good for guests.": "Gira el anillo e introduce 6 dígitos. Ideal para invitados.",
+"Pair a phone": "Emparejar un teléfono",
+"On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.": "En su teléfono, abre <b>Ajustes → Bluetooth</b> y toca <b>Doorknob</b>.",
+"Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.": "Ambas pantallas muestran los mismos 6 dígitos. Acepta en el teléfono y luego <b>pulsa el pomo</b>.",
+"Knob is visible for {0} s": "El pomo es visible durante {0} s",
+"The knob didn’t start pairing.": "El pomo no inició el emparejamiento.",
+"Try again": "Reintentar",
+"{0} s left": "Quedan {0} s",
+"No phone paired": "Ningún teléfono emparejado",
+"The 60 seconds ran out. Keep the phone close to the knob and try again.": "Se acabaron los 60 segundos. Acerca el teléfono al pomo e inténtalo de nuevo.",
+"Paired": "Emparejado",
+"Give them a name so you know who opened the door.": "Ponle un nombre para saber quién abrió la puerta.",
+"PIN too (optional)": "También PIN (opcional)",
+"Optional PIN": "PIN opcional",
+"Add with PIN": "Añadir con PIN",
+"6-digit PIN": "PIN de 6 dígitos",
+"The PIN needs 6 digits.": "El PIN necesita 6 dígitos.",
+"Add a 6-digit PIN.": "Añade un PIN de 6 dígitos.",
+"{0} added": "Añadido: {0}",
+"Saved": "Guardado",
+"That PIN is already used by someone else or by the admin.": "Ese PIN ya lo usa otra persona o el administrador.",
+"The knob didn’t accept the change. Try again.": "El pomo no aceptó el cambio. Inténtalo de nuevo.",
+"Remove {0}?": "¿Eliminar a {0}?",
+"Their phone and PIN stop working right away. This can’t be undone.": "Su teléfono y su PIN dejan de funcionar al instante. No se puede deshacer.",
+"Remove": "Eliminar",
+"{0} removed": "Eliminado: {0}",
+"The knob didn’t remove them. Try again.": "El pomo no lo eliminó. Inténtalo de nuevo.",
+"Enter the new PIN again": "Introduce de nuevo el PIN nuevo",
+"New 6-digit admin PIN": "Nuevo PIN de administrador de 6 dígitos",
+"It can’t match anyone’s PIN, and nothing easy like 123456.": "No puede coincidir con el PIN de nadie, y nada fácil como 123456.",
+"Admin PIN changed": "PIN de administrador cambiado",
+"The knob ended the session: it was pressed, timed out, or went out of range.": "El pomo terminó la sesión: se pulsó, se agotó el tiempo o quedó fuera de alcance.",
+"Couldn’t connect. Is the knob in admin mode and nearby?": "No se pudo conectar. ¿Está el pomo en modo administrador y cerca?",
+"Admin mode timed out after 5 minutes without changes.": "El modo administrador expiró tras 5 minutos sin cambios.",
+"You ended the session. The knob is back to normal.": "Terminaste la sesión. El pomo vuelve a la normalidad.",
+"Will be removed when you save": "Se quitará al guardar"
+},
+"it": {
+"Close": "Chiudi",
+"Knob screen": "Schermo della manopola",
+"PIN": "PIN",
+"{0} bytes left": "Restano {0} byte",
+"Cancel": "Annulla",
+"Manage who can open your door.": "Gestisci chi può aprire la tua porta.",
+"<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.": "<b>Sulla manopola</b>, gira la ghiera e inserisci il tuo PIN amministratore. Una manopola nuova mostra da sola un codice di configurazione.",
+"<b>Connect</b>, then type the 4-digit code the knob shows.": "<b>Connetti</b>, poi digita il codice di 4 cifre mostrato dalla manopola.",
+"Connecting…": "Connessione…",
+"Connect to knob": "Connetti alla manopola",
+"This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.": "Questo browser non può usare il Bluetooth. Usa Chrome su computer o Android, oppure il browser Bluefy su iPhone.",
+"Try the demo": "Prova la demo",
+"Demo a new knob": "Demo di una manopola nuova",
+"Connected": "Connesso",
+"Demo": "Demo",
+"Enter the code on your knob.": "Inserisci il codice della tua manopola.",
+"It’s the 4-digit number under the gear.": "È il numero di 4 cifre sotto l’ingranaggio.",
+"Demo code: {0}.": "Codice demo: {0}.",
+"Code from the knob": "Codice dalla manopola",
+"After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.": "Dopo 3 codici errati la manopola è uscita dalla modalità amministratore. Inserisci di nuovo il PIN amministratore sulla manopola, poi connetti.",
+"That code doesn’t match. Check the knob.": "Il codice non corrisponde. Controlla la manopola.",
+"New knob · step {0} of 2": "Nuova manopola · passo {0} di 2",
+"Enter it again.": "Inseriscilo di nuovo.",
+"Create an admin PIN.": "Crea un PIN amministratore.",
+"To make sure it’s right.": "Per essere sicuri che sia giusto.",
+"You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.": "Lo inserirai sulla ghiera della manopola ogni volta che vuoi gestirla. 6 cifre, niente di facile come 123456.",
+"Repeat admin PIN": "Ripeti il PIN amministratore",
+"New admin PIN": "Nuovo PIN amministratore",
+"Admin PIN set. Now add the first person.": "PIN amministratore impostato. Ora aggiungi la prima persona.",
+"Too easy to guess. Pick another.": "Troppo facile da indovinare. Scegline un altro.",
+"The PINs didn’t match. Start again.": "I PIN non corrispondono. Ricomincia.",
+"Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)": "Non salvato. Accetta la richiesta di abbinamento Bluetooth su questo computer, poi riprova. (Inoltre non può coincidere con il PIN di nessuno.)",
+"Session ended.": "Sessione terminata.",
+"Connect again": "Connetti di nuovo",
+"People": "Persone",
+"Activity": "Attività",
+"Settings": "Impostazioni",
+"Connected · {0}": "Connesso · {0}",
+"End session": "Termina sessione",
+"No one yet": "Ancora nessuno",
+"No one can open the door yet": "Nessuno può ancora aprire la porta",
+"Add people with their phone, a PIN, or both.": "Aggiungi persone con il loro telefono, un PIN o entrambi.",
+"Add the first person": "Aggiungi la prima persona",
+"{0} of {1} · {2} with phone · {3} with PIN": "{0} di {1} · {2} con telefono · {3} con PIN",
+"Add": "Aggiungi",
+"Search": "Cerca",
+"No one matches “{0}”.": "Nessuno corrisponde a «{0}».",
+"Unnamed": "Senza nome",
+"Phone": "Telefono",
+"No way in yet": "Nessun accesso ancora",
+"Paused": "In pausa",
+"Person {0}": "Persona {0}",
+"Removed person": "Persona rimossa",
+"this person": "questa persona",
+"All": "Tutto",
+"Opened": "Aperture",
+"Refused": "Rifiuti",
+"Admin": "Admin",
+"Strong signal": "Segnale forte",
+"Good signal": "Segnale buono",
+"Weak signal": "Segnale debole",
+"{0} opened with phone": "{0} ha aperto con il telefono",
+"{0} opened with PIN": "{0} ha aperto con il PIN",
+"Admin mode started on the knob": "Modalità amministratore avviata sulla manopola",
+"Wrong admin code": "Codice amministratore errato",
+"Typed on an admin page": "Digitato in una pagina di amministrazione",
+"Wrong PIN": "PIN errato",
+"PIN entry locked": "Inserimento PIN bloccato",
+"Too many wrong PINs in a row": "Troppi PIN errati di fila",
+"No phone nearby": "Nessun telefono vicino",
+"Knob pressed, no paired phone close enough": "Manopola premuta, nessun telefono abbinato abbastanza vicino",
+"Admin PIN created": "PIN amministratore creato",
+"Updated {0}": "Aggiornato: {0}",
+"Settings changed": "Impostazioni modificate",
+"Clock, admin PIN or session": "Orologio, PIN amministratore o sessione",
+"Before the clock was set": "Prima di impostare l’orologio",
+"Today": "Oggi",
+"Yesterday": "Ieri",
+"{0} min after power-on": "{0} min dopo l’accensione",
+"{0} events kept on the knob": "{0} eventi salvati sulla manopola",
+"Reading from the knob…": "Lettura dalla manopola…",
+"Refresh": "Aggiorna",
+"Nothing here yet": "Ancora niente qui",
+"Events show up as people use the knob.": "Gli eventi compaiono quando le persone usano la manopola.",
+"Couldn’t read the activity log": "Impossibile leggere il registro attività",
+"Security": "Sicurezza",
+"Admin PIN": "PIN amministratore",
+"Entered on the knob to start admin mode": "Si inserisce sulla manopola per avviare la modalità amministratore",
+"Change": "Cambia",
+"Knob": "Manopola",
+"Clock": "Orologio",
+"Set from this device when you connected": "Impostato da questo dispositivo alla connessione",
+"Phones and PINs": "Telefoni e PIN",
+"{0} of {1}": "{0} di {1}",
+"Activity log": "Registro attività",
+"Keeps the latest {0} events": "Conserva gli ultimi {0} eventi",
+"Session": "Sessione",
+"Admin session": "Sessione amministratore",
+"Ends after 5 minutes without changes, or when someone presses the knob": "Termina dopo 5 minuti senza modifiche o quando qualcuno preme la manopola",
+"Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.": "Funziona in Chrome su computer o Android e nel browser Bluefy su iPhone.",
+"Person": "Persona",
+"Name": "Nome",
+"e.g. Alex": "es. Alex",
+"e.g. Dana": "es. Dana",
+"e.g. Guest": "es. Ospite",
+"Can open the door": "Può aprire la porta",
+"Turn off to pause without removing": "Disattiva per mettere in pausa senza rimuovere",
+"Phone paired": "Telefono abbinato",
+"No phone": "Nessun telefono",
+"Opens when they press the knob nearby": "Apre quando preme la manopola da vicino",
+"Phones are added by pairing a new person": "I telefoni si aggiungono abbinando una nuova persona",
+"Set": "Impostato",
+"Not set": "Non impostato",
+"Add PIN": "Aggiungi PIN",
+"New 6-digit PIN": "Nuovo PIN di 6 cifre",
+"New PIN": "Nuovo PIN",
+"Tell them the PIN yourself. The knob never shows it.": "Comunica tu il PIN. La manopola non lo mostra mai.",
+"Remove their PIN instead": "Rimuovi invece il suo PIN",
+"Save": "Salva",
+"Remove {0}": "Rimuovi {0}",
+"The knob is full. Remove someone first.": "La manopola è piena. Rimuovi prima qualcuno.",
+"Add person": "Aggiungi persona",
+"How will they open the door?": "Come aprirà la porta?",
+"With their phone": "Con il suo telefono",
+"They press the knob with the phone in a pocket. No app needed.": "Preme la manopola con il telefono in tasca. Nessuna app necessaria.",
+"With a PIN only": "Solo con PIN",
+"They turn the ring and enter 6 digits. Good for guests.": "Gira la ghiera e inserisce 6 cifre. Ideale per gli ospiti.",
+"Pair a phone": "Abbina un telefono",
+"On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.": "Sul suo telefono apri <b>Impostazioni → Bluetooth</b> e tocca <b>Doorknob</b>.",
+"Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.": "Entrambi gli schermi mostrano le stesse 6 cifre. Accetta sul telefono, poi <b>premi la manopola</b>.",
+"Knob is visible for {0} s": "La manopola è visibile per {0} s",
+"The knob didn’t start pairing.": "La manopola non ha avviato l’abbinamento.",
+"Try again": "Riprova",
+"{0} s left": "Restano {0} s",
+"No phone paired": "Nessun telefono abbinato",
+"The 60 seconds ran out. Keep the phone close to the knob and try again.": "I 60 secondi sono scaduti. Tieni il telefono vicino alla manopola e riprova.",
+"Paired": "Abbinato",
+"Give them a name so you know who opened the door.": "Dagli un nome per sapere chi ha aperto la porta.",
+"PIN too (optional)": "Anche PIN (facoltativo)",
+"Optional PIN": "PIN facoltativo",
+"Add with PIN": "Aggiungi con PIN",
+"6-digit PIN": "PIN di 6 cifre",
+"The PIN needs 6 digits.": "Il PIN deve avere 6 cifre.",
+"Add a 6-digit PIN.": "Aggiungi un PIN di 6 cifre.",
+"{0} added": "Aggiunto: {0}",
+"Saved": "Salvato",
+"That PIN is already used by someone else or by the admin.": "Quel PIN è già usato da qualcun altro o dall’amministratore.",
+"The knob didn’t accept the change. Try again.": "La manopola non ha accettato la modifica. Riprova.",
+"Remove {0}?": "Rimuovere {0}?",
+"Their phone and PIN stop working right away. This can’t be undone.": "Il suo telefono e il PIN smettono subito di funzionare. Non si può annullare.",
+"Remove": "Rimuovi",
+"{0} removed": "Rimosso: {0}",
+"The knob didn’t remove them. Try again.": "La manopola non l’ha rimosso. Riprova.",
+"Enter the new PIN again": "Inserisci di nuovo il nuovo PIN",
+"New 6-digit admin PIN": "Nuovo PIN amministratore di 6 cifre",
+"It can’t match anyone’s PIN, and nothing easy like 123456.": "Non può coincidere con il PIN di nessuno, e niente di facile come 123456.",
+"Admin PIN changed": "PIN amministratore modificato",
+"The knob ended the session: it was pressed, timed out, or went out of range.": "La manopola ha terminato la sessione: è stata premuta, è scaduto il tempo o è fuori portata.",
+"Couldn’t connect. Is the knob in admin mode and nearby?": "Impossibile connettersi. La manopola è in modalità amministratore e vicina?",
+"Admin mode timed out after 5 minutes without changes.": "La modalità amministratore è scaduta dopo 5 minuti senza modifiche.",
+"You ended the session. The knob is back to normal.": "Hai terminato la sessione. La manopola è tornata normale.",
+"Will be removed when you save": "Verrà rimosso al salvataggio"
+},
+"pt": {
+"Close": "Fechar",
+"Knob screen": "Tela do botão",
+"PIN": "PIN",
+"{0} bytes left": "Restam {0} bytes",
+"Cancel": "Cancelar",
+"Manage who can open your door.": "Gerencie quem pode abrir sua porta.",
+"<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.": "<b>No botão</b>, gire o anel e digite seu PIN de administrador. Um botão novo mostra um código de configuração sozinho.",
+"<b>Connect</b>, then type the 4-digit code the knob shows.": "<b>Conecte</b> e digite o código de 4 dígitos que o botão mostra.",
+"Connecting…": "Conectando…",
+"Connect to knob": "Conectar ao botão",
+"This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.": "Este navegador não pode usar Bluetooth. Use o Chrome no computador ou Android, ou o navegador Bluefy no iPhone.",
+"Try the demo": "Experimentar a demo",
+"Demo a new knob": "Demo de um botão novo",
+"Connected": "Conectado",
+"Demo": "Demo",
+"Enter the code on your knob.": "Digite o código do seu botão.",
+"It’s the 4-digit number under the gear.": "É o número de 4 dígitos abaixo da engrenagem.",
+"Demo code: {0}.": "Código da demo: {0}.",
+"Code from the knob": "Código do botão",
+"After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.": "Após 3 códigos errados, o botão saiu do modo administrador. Digite de novo seu PIN de administrador no botão e conecte.",
+"That code doesn’t match. Check the knob.": "Esse código não confere. Verifique o botão.",
+"New knob · step {0} of 2": "Botão novo · etapa {0} de 2",
+"Enter it again.": "Digite de novo.",
+"Create an admin PIN.": "Crie um PIN de administrador.",
+"To make sure it’s right.": "Para ter certeza de que está certo.",
+"You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.": "Você vai digitá-lo no anel do botão sempre que quiser gerenciá-lo. 6 dígitos, nada fácil como 123456.",
+"Repeat admin PIN": "Repita o PIN de administrador",
+"New admin PIN": "Novo PIN de administrador",
+"Admin PIN set. Now add the first person.": "PIN de administrador definido. Agora adicione a primeira pessoa.",
+"Too easy to guess. Pick another.": "Fácil demais de adivinhar. Escolha outro.",
+"The PINs didn’t match. Start again.": "Os PINs não conferem. Comece de novo.",
+"Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)": "Não salvo. Aceite o pedido de pareamento Bluetooth neste computador e tente de novo. (Ele também não pode ser igual ao PIN de ninguém.)",
+"Session ended.": "Sessão encerrada.",
+"Connect again": "Conectar de novo",
+"People": "Pessoas",
+"Activity": "Atividade",
+"Settings": "Configurações",
+"Connected · {0}": "Conectado · {0}",
+"End session": "Encerrar sessão",
+"No one yet": "Ninguém ainda",
+"No one can open the door yet": "Ninguém pode abrir a porta ainda",
+"Add people with their phone, a PIN, or both.": "Adicione pessoas com o celular, um PIN ou ambos.",
+"Add the first person": "Adicionar a primeira pessoa",
+"{0} of {1} · {2} with phone · {3} with PIN": "{0} de {1} · {2} com celular · {3} com PIN",
+"Add": "Adicionar",
+"Search": "Buscar",
+"No one matches “{0}”.": "Ninguém corresponde a “{0}”.",
+"Unnamed": "Sem nome",
+"Phone": "Celular",
+"No way in yet": "Ainda sem acesso",
+"Paused": "Pausado",
+"Person {0}": "Pessoa {0}",
+"Removed person": "Pessoa removida",
+"this person": "esta pessoa",
+"All": "Tudo",
+"Opened": "Aberturas",
+"Refused": "Recusas",
+"Admin": "Admin",
+"Strong signal": "Sinal forte",
+"Good signal": "Sinal bom",
+"Weak signal": "Sinal fraco",
+"{0} opened with phone": "{0} abriu com o celular",
+"{0} opened with PIN": "{0} abriu com PIN",
+"Admin mode started on the knob": "Modo administrador iniciado no botão",
+"Wrong admin code": "Código de administrador errado",
+"Typed on an admin page": "Digitado em uma página de administração",
+"Wrong PIN": "PIN errado",
+"PIN entry locked": "Entrada de PIN bloqueada",
+"Too many wrong PINs in a row": "PINs errados demais seguidos",
+"No phone nearby": "Nenhum celular por perto",
+"Knob pressed, no paired phone close enough": "Botão pressionado, nenhum celular pareado perto o suficiente",
+"Admin PIN created": "PIN de administrador criado",
+"Updated {0}": "Atualizado: {0}",
+"Settings changed": "Configurações alteradas",
+"Clock, admin PIN or session": "Relógio, PIN de administrador ou sessão",
+"Before the clock was set": "Antes de o relógio ser acertado",
+"Today": "Hoje",
+"Yesterday": "Ontem",
+"{0} min after power-on": "{0} min após ligar",
+"{0} events kept on the knob": "{0} eventos guardados no botão",
+"Reading from the knob…": "Lendo do botão…",
+"Refresh": "Atualizar",
+"Nothing here yet": "Nada aqui ainda",
+"Events show up as people use the knob.": "Os eventos aparecem conforme as pessoas usam o botão.",
+"Couldn’t read the activity log": "Não foi possível ler o registro de atividade",
+"Security": "Segurança",
+"Admin PIN": "PIN de administrador",
+"Entered on the knob to start admin mode": "Digitado no botão para iniciar o modo administrador",
+"Change": "Alterar",
+"Knob": "Botão",
+"Clock": "Relógio",
+"Set from this device when you connected": "Acertado por este dispositivo ao conectar",
+"Phones and PINs": "Celulares e PINs",
+"{0} of {1}": "{0} de {1}",
+"Activity log": "Registro de atividade",
+"Keeps the latest {0} events": "Guarda os últimos {0} eventos",
+"Session": "Sessão",
+"Admin session": "Sessão de administrador",
+"Ends after 5 minutes without changes, or when someone presses the knob": "Termina após 5 minutos sem alterações ou quando alguém pressiona o botão",
+"Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.": "Funciona no Chrome no computador ou Android e no navegador Bluefy no iPhone.",
+"Person": "Pessoa",
+"Name": "Nome",
+"e.g. Alex": "ex.: Alex",
+"e.g. Dana": "ex.: Dana",
+"e.g. Guest": "ex.: Visitante",
+"Can open the door": "Pode abrir a porta",
+"Turn off to pause without removing": "Desative para pausar sem remover",
+"Phone paired": "Celular pareado",
+"No phone": "Sem celular",
+"Opens when they press the knob nearby": "Abre quando a pessoa pressiona o botão por perto",
+"Phones are added by pairing a new person": "Celulares são adicionados ao parear uma nova pessoa",
+"Set": "Definido",
+"Not set": "Não definido",
+"Add PIN": "Adicionar PIN",
+"New 6-digit PIN": "Novo PIN de 6 dígitos",
+"New PIN": "Novo PIN",
+"Tell them the PIN yourself. The knob never shows it.": "Informe o PIN você mesmo. O botão nunca o mostra.",
+"Remove their PIN instead": "Remover o PIN dessa pessoa",
+"Save": "Salvar",
+"Remove {0}": "Remover {0}",
+"The knob is full. Remove someone first.": "O botão está cheio. Remova alguém primeiro.",
+"Add person": "Adicionar pessoa",
+"How will they open the door?": "Como a pessoa vai abrir a porta?",
+"With their phone": "Com o celular",
+"They press the knob with the phone in a pocket. No app needed.": "A pessoa pressiona o botão com o celular no bolso. Sem app.",
+"With a PIN only": "Só com PIN",
+"They turn the ring and enter 6 digits. Good for guests.": "A pessoa gira o anel e digita 6 dígitos. Bom para visitantes.",
+"Pair a phone": "Parear um celular",
+"On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.": "No celular da pessoa, abra <b>Configurações → Bluetooth</b> e toque em <b>Doorknob</b>.",
+"Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.": "As duas telas mostram os mesmos 6 dígitos. Aceite no celular e depois <b>pressione o botão</b>.",
+"Knob is visible for {0} s": "O botão fica visível por {0} s",
+"The knob didn’t start pairing.": "O botão não iniciou o pareamento.",
+"Try again": "Tentar de novo",
+"{0} s left": "Faltam {0} s",
+"No phone paired": "Nenhum celular pareado",
+"The 60 seconds ran out. Keep the phone close to the knob and try again.": "Os 60 segundos acabaram. Mantenha o celular perto do botão e tente de novo.",
+"Paired": "Pareado",
+"Give them a name so you know who opened the door.": "Dê um nome para saber quem abriu a porta.",
+"PIN too (optional)": "PIN também (opcional)",
+"Optional PIN": "PIN opcional",
+"Add with PIN": "Adicionar com PIN",
+"6-digit PIN": "PIN de 6 dígitos",
+"The PIN needs 6 digits.": "O PIN precisa de 6 dígitos.",
+"Add a 6-digit PIN.": "Adicione um PIN de 6 dígitos.",
+"{0} added": "Adicionado: {0}",
+"Saved": "Salvo",
+"That PIN is already used by someone else or by the admin.": "Esse PIN já é usado por outra pessoa ou pelo administrador.",
+"The knob didn’t accept the change. Try again.": "O botão não aceitou a alteração. Tente de novo.",
+"Remove {0}?": "Remover {0}?",
+"Their phone and PIN stop working right away. This can’t be undone.": "O celular e o PIN param de funcionar na hora. Isso não pode ser desfeito.",
+"Remove": "Remover",
+"{0} removed": "Removido: {0}",
+"The knob didn’t remove them. Try again.": "O botão não removeu a pessoa. Tente de novo.",
+"Enter the new PIN again": "Digite o novo PIN de novo",
+"New 6-digit admin PIN": "Novo PIN de administrador de 6 dígitos",
+"It can’t match anyone’s PIN, and nothing easy like 123456.": "Não pode ser igual ao PIN de ninguém, nem fácil como 123456.",
+"Admin PIN changed": "PIN de administrador alterado",
+"The knob ended the session: it was pressed, timed out, or went out of range.": "O botão encerrou a sessão: foi pressionado, o tempo esgotou ou ficou fora de alcance.",
+"Couldn’t connect. Is the knob in admin mode and nearby?": "Não foi possível conectar. O botão está no modo administrador e por perto?",
+"Admin mode timed out after 5 minutes without changes.": "O modo administrador expirou após 5 minutos sem alterações.",
+"You ended the session. The knob is back to normal.": "Você encerrou a sessão. O botão voltou ao normal.",
+"Will be removed when you save": "Será removido ao salvar"
+},
+"zh": {
+"Close": "关闭",
+"Knob screen": "旋钮屏幕",
+"PIN": "PIN",
+"{0} bytes left": "还剩 {0} 字节",
+"Cancel": "取消",
+"Manage who can open your door.": "管理谁可以开你的门。",
+"<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.": "<b>在旋钮上</b>，转动外环并输入管理员 PIN。新旋钮会自动显示设置码。",
+"<b>Connect</b>, then type the 4-digit code the knob shows.": "<b>连接</b>，然后输入旋钮上显示的 4 位数代码。",
+"Connecting…": "正在连接…",
+"Connect to knob": "连接旋钮",
+"This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.": "此浏览器无法使用蓝牙。请在电脑或安卓设备上使用 Chrome，或在 iPhone 上使用 Bluefy 浏览器。",
+"Try the demo": "试用演示",
+"Demo a new knob": "演示新旋钮",
+"Connected": "已连接",
+"Demo": "演示",
+"Enter the code on your knob.": "输入旋钮上的代码。",
+"It’s the 4-digit number under the gear.": "就是齿轮图标下方的 4 位数字。",
+"Demo code: {0}.": "演示代码：{0}。",
+"Code from the knob": "旋钮上的代码",
+"After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.": "连续 3 次代码错误，旋钮已退出管理模式。请在旋钮上重新输入管理员 PIN，然后再连接。",
+"That code doesn’t match. Check the knob.": "代码不匹配，请查看旋钮。",
+"New knob · step {0} of 2": "新旋钮 · 第 {0} 步，共 2 步",
+"Enter it again.": "再输入一次。",
+"Create an admin PIN.": "创建管理员 PIN。",
+"To make sure it’s right.": "以确保无误。",
+"You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.": "每次要管理旋钮时，都在旋钮外环上输入它。6 位数字，不要用 123456 这类简单组合。",
+"Repeat admin PIN": "再次输入管理员 PIN",
+"New admin PIN": "新管理员 PIN",
+"Admin PIN set. Now add the first person.": "管理员 PIN 已设置。现在添加第一个人。",
+"Too easy to guess. Pick another.": "太容易被猜到，请换一个。",
+"The PINs didn’t match. Start again.": "两次 PIN 不一致，请重新开始。",
+"Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)": "未保存。请在这台电脑上接受蓝牙配对提示，然后重试。（它也不能与任何人的 PIN 相同。）",
+"Session ended.": "会话已结束。",
+"Connect again": "重新连接",
+"People": "人员",
+"Activity": "动态",
+"Settings": "设置",
+"Connected · {0}": "已连接 · {0}",
+"End session": "结束会话",
+"No one yet": "还没有人",
+"No one can open the door yet": "还没有人能开门",
+"Add people with their phone, a PIN, or both.": "可通过手机、PIN 或两者添加人员。",
+"Add the first person": "添加第一个人",
+"{0} of {1} · {2} with phone · {3} with PIN": "{0}/{1} · {2} 人用手机 · {3} 人用 PIN",
+"Add": "添加",
+"Search": "搜索",
+"No one matches “{0}”.": "没有匹配“{0}”的人。",
+"Unnamed": "未命名",
+"Phone": "手机",
+"No way in yet": "尚无开门方式",
+"Paused": "已暂停",
+"Person {0}": "人员 {0}",
+"Removed person": "已移除的人",
+"this person": "此人",
+"All": "全部",
+"Opened": "已开门",
+"Refused": "被拒绝",
+"Admin": "管理",
+"Strong signal": "信号强",
+"Good signal": "信号良好",
+"Weak signal": "信号弱",
+"{0} opened with phone": "{0} 用手机开了门",
+"{0} opened with PIN": "{0} 用 PIN 开了门",
+"Admin mode started on the knob": "旋钮已进入管理模式",
+"Wrong admin code": "管理代码错误",
+"Typed on an admin page": "在管理页面上输入",
+"Wrong PIN": "PIN 错误",
+"PIN entry locked": "PIN 输入已锁定",
+"Too many wrong PINs in a row": "连续输错 PIN 次数过多",
+"No phone nearby": "附近没有手机",
+"Knob pressed, no paired phone close enough": "旋钮被按下，但附近没有已配对的手机",
+"Admin PIN created": "已创建管理员 PIN",
+"Updated {0}": "已更新 {0}",
+"Settings changed": "设置已更改",
+"Clock, admin PIN or session": "时钟、管理员 PIN 或会话",
+"Before the clock was set": "时钟设置之前",
+"Today": "今天",
+"Yesterday": "昨天",
+"{0} min after power-on": "开机后 {0} 分钟",
+"{0} events kept on the knob": "旋钮上保存了 {0} 条记录",
+"Reading from the knob…": "正在从旋钮读取…",
+"Refresh": "刷新",
+"Nothing here yet": "暂无内容",
+"Events show up as people use the knob.": "有人使用旋钮后，这里会显示记录。",
+"Couldn’t read the activity log": "无法读取动态记录",
+"Security": "安全",
+"Admin PIN": "管理员 PIN",
+"Entered on the knob to start admin mode": "在旋钮上输入以进入管理模式",
+"Change": "更改",
+"Knob": "旋钮",
+"Clock": "时钟",
+"Set from this device when you connected": "连接时由本设备设置",
+"Phones and PINs": "手机和 PIN",
+"{0} of {1}": "{0}/{1}",
+"Activity log": "动态记录",
+"Keeps the latest {0} events": "保留最近 {0} 条记录",
+"Session": "会话",
+"Admin session": "管理会话",
+"Ends after 5 minutes without changes, or when someone presses the knob": "5 分钟无更改或有人按下旋钮时结束",
+"Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.": "适用于电脑或安卓设备上的 Chrome，以及 iPhone 上的 Bluefy 浏览器。",
+"Person": "人员",
+"Name": "名称",
+"e.g. Alex": "例如 Alex",
+"e.g. Dana": "例如 Dana",
+"e.g. Guest": "例如 访客",
+"Can open the door": "可以开门",
+"Turn off to pause without removing": "关闭可暂停而不移除",
+"Phone paired": "手机已配对",
+"No phone": "无手机",
+"Opens when they press the knob nearby": "在旁边按下旋钮即可开门",
+"Phones are added by pairing a new person": "手机需通过配对新人员来添加",
+"Set": "已设置",
+"Not set": "未设置",
+"Add PIN": "添加 PIN",
+"New 6-digit PIN": "新的 6 位 PIN",
+"New PIN": "新 PIN",
+"Tell them the PIN yourself. The knob never shows it.": "请亲自告诉对方 PIN，旋钮不会显示它。",
+"Remove their PIN instead": "改为移除其 PIN",
+"Save": "保存",
+"Remove {0}": "移除 {0}",
+"The knob is full. Remove someone first.": "旋钮已满，请先移除某人。",
+"Add person": "添加人员",
+"How will they open the door?": "对方将如何开门？",
+"With their phone": "用手机",
+"They press the knob with the phone in a pocket. No app needed.": "手机放在口袋里，按下旋钮即可。无需应用。",
+"With a PIN only": "仅用 PIN",
+"They turn the ring and enter 6 digits. Good for guests.": "转动外环并输入 6 位数字。适合访客。",
+"Pair a phone": "配对手机",
+"On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.": "在对方手机上打开<b>设置 → 蓝牙</b>，点按 <b>Doorknob</b>。",
+"Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.": "两个屏幕会显示相同的 6 位数字。在手机上接受，然后<b>按下旋钮</b>。",
+"Knob is visible for {0} s": "旋钮可被发现 {0} 秒",
+"The knob didn’t start pairing.": "旋钮未能开始配对。",
+"Try again": "重试",
+"{0} s left": "剩余 {0} 秒",
+"No phone paired": "未配对手机",
+"The 60 seconds ran out. Keep the phone close to the knob and try again.": "60 秒已用完。请让手机靠近旋钮后重试。",
+"Paired": "已配对",
+"Give them a name so you know who opened the door.": "起个名字，方便知道是谁开的门。",
+"PIN too (optional)": "同时设置 PIN（可选）",
+"Optional PIN": "可选 PIN",
+"Add with PIN": "用 PIN 添加",
+"6-digit PIN": "6 位 PIN",
+"The PIN needs 6 digits.": "PIN 需要 6 位数字。",
+"Add a 6-digit PIN.": "请添加 6 位 PIN。",
+"{0} added": "已添加 {0}",
+"Saved": "已保存",
+"That PIN is already used by someone else or by the admin.": "该 PIN 已被他人或管理员使用。",
+"The knob didn’t accept the change. Try again.": "旋钮未接受此更改，请重试。",
+"Remove {0}?": "移除 {0}？",
+"Their phone and PIN stop working right away. This can’t be undone.": "其手机和 PIN 会立即失效。此操作无法撤销。",
+"Remove": "移除",
+"{0} removed": "已移除 {0}",
+"The knob didn’t remove them. Try again.": "旋钮未能移除此人，请重试。",
+"Enter the new PIN again": "再次输入新 PIN",
+"New 6-digit admin PIN": "新的 6 位管理员 PIN",
+"It can’t match anyone’s PIN, and nothing easy like 123456.": "不能与任何人的 PIN 相同，也不要用 123456 这类简单组合。",
+"Admin PIN changed": "管理员 PIN 已更改",
+"The knob ended the session: it was pressed, timed out, or went out of range.": "旋钮结束了会话：它被按下、超时或超出范围。",
+"Couldn’t connect. Is the knob in admin mode and nearby?": "无法连接。旋钮是否处于管理模式并在附近？",
+"Admin mode timed out after 5 minutes without changes.": "5 分钟无更改，管理模式已超时。",
+"You ended the session. The knob is back to normal.": "你已结束会话，旋钮已恢复正常。",
+"Will be removed when you save": "保存后将移除"
+},
+"uk": {
+"Close": "Закрити",
+"Knob screen": "Екран ручки",
+"PIN": "PIN",
+"{0} bytes left": "Залишилось байтів: {0}",
+"Cancel": "Скасувати",
+"Manage who can open your door.": "Керуйте тим, хто може відчинити ваші двері.",
+"<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.": "<b>На ручці</b> поверніть кільце й введіть PIN адміністратора. Нова ручка сама показує код налаштування.",
+"<b>Connect</b>, then type the 4-digit code the knob shows.": "<b>Підключіться</b> й введіть 4-значний код, який показує ручка.",
+"Connecting…": "Підключення…",
+"Connect to knob": "Підключитися до ручки",
+"This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.": "Цей браузер не підтримує Bluetooth. Використовуйте Chrome на комп’ютері чи Android або браузер Bluefy на iPhone.",
+"Try the demo": "Спробувати демо",
+"Demo a new knob": "Демо нової ручки",
+"Connected": "Підключено",
+"Demo": "Демо",
+"Enter the code on your knob.": "Введіть код із вашої ручки.",
+"It’s the 4-digit number under the gear.": "Це 4-значне число під шестернею.",
+"Demo code: {0}.": "Демо-код: {0}.",
+"Code from the knob": "Код із ручки",
+"After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.": "Після 3 невірних кодів ручка вийшла з режиму адміністратора. Знову введіть PIN адміністратора на ручці, потім підключіться.",
+"That code doesn’t match. Check the knob.": "Код не збігається. Перевірте ручку.",
+"New knob · step {0} of 2": "Нова ручка · крок {0} з 2",
+"Enter it again.": "Введіть ще раз.",
+"Create an admin PIN.": "Створіть PIN адміністратора.",
+"To make sure it’s right.": "Щоб переконатися, що він правильний.",
+"You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.": "Ви вводитимете його на кільці ручки щоразу, коли захочете нею керувати. 6 цифр, нічого простого на кшталт 123456.",
+"Repeat admin PIN": "Повторіть PIN адміністратора",
+"New admin PIN": "Новий PIN адміністратора",
+"Admin PIN set. Now add the first person.": "PIN адміністратора встановлено. Тепер додайте першу людину.",
+"Too easy to guess. Pick another.": "Надто легко вгадати. Оберіть інший.",
+"The PINs didn’t match. Start again.": "PIN не збігаються. Почніть знову.",
+"Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)": "Не збережено. Прийміть запит на з’єднання Bluetooth на цьому комп’ютері й спробуйте ще раз. (Він також не може збігатися з чиїмось PIN.)",
+"Session ended.": "Сеанс завершено.",
+"Connect again": "Підключитися знову",
+"People": "Люди",
+"Activity": "Активність",
+"Settings": "Налаштування",
+"Connected · {0}": "Підключено · {0}",
+"End session": "Завершити сеанс",
+"No one yet": "Поки нікого",
+"No one can open the door yet": "Поки ніхто не може відчинити двері",
+"Add people with their phone, a PIN, or both.": "Додавайте людей за телефоном, PIN або обома.",
+"Add the first person": "Додати першу людину",
+"{0} of {1} · {2} with phone · {3} with PIN": "{0} з {1} · {2} з телефоном · {3} з PIN",
+"Add": "Додати",
+"Search": "Пошук",
+"No one matches “{0}”.": "Ніхто не відповідає «{0}».",
+"Unnamed": "Без імені",
+"Phone": "Телефон",
+"No way in yet": "Поки без доступу",
+"Paused": "Призупинено",
+"Person {0}": "Людина {0}",
+"Removed person": "Видалена людина",
+"this person": "цю людину",
+"All": "Усе",
+"Opened": "Відчинення",
+"Refused": "Відмови",
+"Admin": "Адмін",
+"Strong signal": "Сильний сигнал",
+"Good signal": "Добрий сигнал",
+"Weak signal": "Слабкий сигнал",
+"{0} opened with phone": "{0}: відчинено телефоном",
+"{0} opened with PIN": "{0}: відчинено PIN-кодом",
+"Admin mode started on the knob": "На ручці ввімкнено режим адміністратора",
+"Wrong admin code": "Невірний код адміністратора",
+"Typed on an admin page": "Введено на сторінці адміністратора",
+"Wrong PIN": "Невірний PIN",
+"PIN entry locked": "Введення PIN заблоковано",
+"Too many wrong PINs in a row": "Забагато невірних PIN поспіль",
+"No phone nearby": "Поруч немає телефона",
+"Knob pressed, no paired phone close enough": "Ручку натиснуто, поруч немає з’єднаного телефона",
+"Admin PIN created": "PIN адміністратора створено",
+"Updated {0}": "Оновлено: {0}",
+"Settings changed": "Налаштування змінено",
+"Clock, admin PIN or session": "Годинник, PIN адміністратора чи сеанс",
+"Before the clock was set": "До налаштування годинника",
+"Today": "Сьогодні",
+"Yesterday": "Учора",
+"{0} min after power-on": "{0} хв після ввімкнення",
+"{0} events kept on the knob": "Подій на ручці: {0}",
+"Reading from the knob…": "Читання з ручки…",
+"Refresh": "Оновити",
+"Nothing here yet": "Тут поки нічого",
+"Events show up as people use the knob.": "Події з’являтимуться, коли люди користуватимуться ручкою.",
+"Couldn’t read the activity log": "Не вдалося прочитати журнал активності",
+"Security": "Безпека",
+"Admin PIN": "PIN адміністратора",
+"Entered on the knob to start admin mode": "Вводиться на ручці, щоб увімкнути режим адміністратора",
+"Change": "Змінити",
+"Knob": "Ручка",
+"Clock": "Годинник",
+"Set from this device when you connected": "Встановлено з цього пристрою під час підключення",
+"Phones and PINs": "Телефони та PIN",
+"{0} of {1}": "{0} з {1}",
+"Activity log": "Журнал активності",
+"Keeps the latest {0} events": "Зберігає останні {0} подій",
+"Session": "Сеанс",
+"Admin session": "Сеанс адміністратора",
+"Ends after 5 minutes without changes, or when someone presses the knob": "Завершується після 5 хвилин без змін або коли хтось натискає ручку",
+"Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.": "Працює в Chrome на комп’ютері чи Android і в браузері Bluefy на iPhone.",
+"Person": "Людина",
+"Name": "Ім’я",
+"e.g. Alex": "напр. Alex",
+"e.g. Dana": "напр. Dana",
+"e.g. Guest": "напр. Гість",
+"Can open the door": "Може відчиняти двері",
+"Turn off to pause without removing": "Вимкніть, щоб призупинити без видалення",
+"Phone paired": "Телефон з’єднано",
+"No phone": "Без телефона",
+"Opens when they press the knob nearby": "Відчиняє, коли людина натискає ручку поруч",
+"Phones are added by pairing a new person": "Телефони додаються через з’єднання нової людини",
+"Set": "Встановлено",
+"Not set": "Не встановлено",
+"Add PIN": "Додати PIN",
+"New 6-digit PIN": "Новий 6-значний PIN",
+"New PIN": "Новий PIN",
+"Tell them the PIN yourself. The knob never shows it.": "Повідомте PIN самі. Ручка його ніколи не показує.",
+"Remove their PIN instead": "Натомість видалити їхній PIN",
+"Save": "Зберегти",
+"Remove {0}": "Видалити {0}",
+"The knob is full. Remove someone first.": "Ручка заповнена. Спершу видаліть когось.",
+"Add person": "Додати людину",
+"How will they open the door?": "Як людина відчинятиме двері?",
+"With their phone": "Телефоном",
+"They press the knob with the phone in a pocket. No app needed.": "Людина натискає ручку з телефоном у кишені. Додаток не потрібен.",
+"With a PIN only": "Лише PIN-кодом",
+"They turn the ring and enter 6 digits. Good for guests.": "Людина повертає кільце й вводить 6 цифр. Зручно для гостей.",
+"Pair a phone": "З’єднати телефон",
+"On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.": "На їхньому телефоні відкрийте <b>Налаштування → Bluetooth</b> і торкніться <b>Doorknob</b>.",
+"Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.": "Обидва екрани показують ті самі 6 цифр. Прийміть на телефоні, потім <b>натисніть ручку</b>.",
+"Knob is visible for {0} s": "Ручку видно {0} с",
+"The knob didn’t start pairing.": "Ручка не почала з’єднання.",
+"Try again": "Спробувати ще",
+"{0} s left": "Залишилось {0} с",
+"No phone paired": "Телефон не з’єднано",
+"The 60 seconds ran out. Keep the phone close to the knob and try again.": "60 секунд минуло. Тримайте телефон біля ручки й спробуйте ще раз.",
+"Paired": "З’єднано",
+"Give them a name so you know who opened the door.": "Дайте ім’я, щоб знати, хто відчинив двері.",
+"PIN too (optional)": "Також PIN (необов’язково)",
+"Optional PIN": "Необов’язковий PIN",
+"Add with PIN": "Додати з PIN",
+"6-digit PIN": "6-значний PIN",
+"The PIN needs 6 digits.": "PIN має містити 6 цифр.",
+"Add a 6-digit PIN.": "Додайте 6-значний PIN.",
+"{0} added": "Додано: {0}",
+"Saved": "Збережено",
+"That PIN is already used by someone else or by the admin.": "Цей PIN уже використовує хтось інший або адміністратор.",
+"The knob didn’t accept the change. Try again.": "Ручка не прийняла зміну. Спробуйте ще раз.",
+"Remove {0}?": "Видалити {0}?",
+"Their phone and PIN stop working right away. This can’t be undone.": "Їхній телефон і PIN одразу перестануть працювати. Це не можна скасувати.",
+"Remove": "Видалити",
+"{0} removed": "Видалено: {0}",
+"The knob didn’t remove them. Try again.": "Ручка не видалила людину. Спробуйте ще раз.",
+"Enter the new PIN again": "Введіть новий PIN ще раз",
+"New 6-digit admin PIN": "Новий 6-значний PIN адміністратора",
+"It can’t match anyone’s PIN, and nothing easy like 123456.": "Він не може збігатися з чиїмось PIN і не має бути простим, як 123456.",
+"Admin PIN changed": "PIN адміністратора змінено",
+"The knob ended the session: it was pressed, timed out, or went out of range.": "Ручка завершила сеанс: її натиснули, сплив час або вона поза зоною досяжності.",
+"Couldn’t connect. Is the knob in admin mode and nearby?": "Не вдалося підключитися. Ручка в режимі адміністратора й поруч?",
+"Admin mode timed out after 5 minutes without changes.": "Режим адміністратора завершився після 5 хвилин без змін.",
+"You ended the session. The knob is back to normal.": "Ви завершили сеанс. Ручка повернулася до звичайного режиму.",
+"Will be removed when you save": "Буде видалено під час збереження"
+}
+};
+const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => l === 'en' || l in I18N) || 'en';
+const t = (s, ...a) => (I18N[LANG]?.[s] ?? s).replace(/\{(\d)\}/g, (_, i) => a[i]);
+
 /* ======================= Helpers ======================= */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const freeId = users => { for (let i = 1; i <= MAX_USERS; i++) if (!users.some(u => u.id === i)) return i; return 0; };
 const weak = p => /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
 const bytes = s => new TextEncoder().encode(s).length;
-const nameOf = uid => { const u = app.users.find(x => x.id === uid); return u ? (u.label || `Person ${uid}`) : `Removed person`; };
+const nameOf = uid => { const u = app.users.find(x => x.id === uid); return u ? (u.label || t('Person {0}', uid)) : t('Removed person'); };
 const initials = s => (s || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => Array.from(w)[0]).join('').toUpperCase();
-const firstName = u => (u.label || 'this person').trim().split(/\s+/)[0];
+const firstName = u => (u.label || t('this person')).trim().split(/\s+/)[0];
 
 const IC = {
   home: '<path d="M3.5 10.5 12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z"/>',
@@ -450,25 +1277,25 @@ const avatar = u => {
 
 /* The knob, drawn like the device (see design/ui-demo.html) */
 function knob(kind, val = '') {
-  const t = (y, s, fs, c, w = 500, ls = 0) => `<text x="120" y="${y}" font-size="${fs}" fill="${c}" font-weight="${w}" letter-spacing="${ls}"
+  const txt = (y, s, fs, c, w = 500, ls = 0) => `<text x="120" y="${y}" font-size="${fs}" fill="${c}" font-weight="${w}" letter-spacing="${ls}"
      text-anchor="middle" dominant-baseline="central" font-family="Montserrat, sans-serif">${esc(s)}</text>`;
   const g = (n, cy, sz, c, sw = 2.3) => `<g transform="translate(${120 - sz / 2} ${cy - sz / 2}) scale(${sz / 24})" fill="none" stroke="${c}"
      stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</g>`;
   const ring = c => `<circle cx="120" cy="120" r="115" fill="none" stroke="${c}" stroke-width="10"/>`;
   const flood = c => `<circle cx="120" cy="120" r="120" fill="${c}"/>`;
   const s = {
-    idle: () => ring('#1C1C1E') + g('home', 108, 88, '#636366', 1.8) + t(182, 'Press or turn', 20, '#8E8E93'),
-    admin: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + t(120, val, 64, '#fff', 600, 6) + t(182, 'Admin code', 20, '#8E8E93'),
-    setup: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + t(120, val, 64, '#fff', 600, 6) + t(182, 'Setup code', 20, '#8E8E93'),
-    pairing: () => flood('#0A84FF') + g('bt', 56, 56, '#000') + t(120, val, 50, '#000', 600) + t(182, 'Match? Press', 20, 'rgba(0,0,0,.6)'),
-    paired: () => flood('#30D158') + g('check', 56, 56, '#000', 2.5) + t(120, val, 44, '#000', 600) + t(182, 'Phone paired', 20, 'rgba(0,0,0,.6)'),
+    idle: () => ring('#1C1C1E') + g('home', 108, 88, '#636366', 1.8) + txt(182, 'Press or turn', 20, '#8E8E93'),
+    admin: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + txt(120, val, 64, '#fff', 600, 6) + txt(182, 'Admin code', 20, '#8E8E93'),
+    setup: () => ring('#FF9F0A') + g('gear', 56, 56, '#FF9F0A') + txt(120, val, 64, '#fff', 600, 6) + txt(182, 'Setup code', 20, '#8E8E93'),
+    pairing: () => flood('#0A84FF') + g('bt', 56, 56, '#000') + txt(120, val, 50, '#000', 600) + txt(182, 'Match? Press', 20, 'rgba(0,0,0,.6)'),
+    paired: () => flood('#30D158') + g('check', 56, 56, '#000', 2.5) + txt(120, val, 44, '#000', 600) + txt(182, 'Phone paired', 20, 'rgba(0,0,0,.6)'),
   }[kind]();
-  return `<div class="knob"><svg viewBox="0 0 240 240" role="img" aria-label="Knob screen"><circle cx="120" cy="120" r="120" fill="#000"/>${s}</svg></div>`;
+  return `<div class="knob"><svg viewBox="0 0 240 240" role="img" aria-label="${t('Knob screen')}"><circle cx="120" cy="120" r="120" fill="#000"/>${s}</svg></div>`;
 }
 
 /* PIN boxes: one real numeric input stretched over the boxes */
 const pinDone = {};
-function pinHTML(id, len, { mask = false, label = 'PIN' } = {}) {
+function pinHTML(id, len, { mask = false, label = t('PIN') } = {}) {
   return `<div class="pin" id="${id}" data-len="${len}" ${mask ? 'data-mask' : ''}>
     <input inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="${len}" aria-label="${esc(label)}">
     ${'<span class="cell"></span>'.repeat(len)}</div>`;
@@ -502,7 +1329,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'search') { app.query = e.target.value; $('#plist').innerHTML = peopleList(); }
   if (e.target.id === 'pName') {
     while (bytes(e.target.value) > 24) e.target.value = Array.from(e.target.value).slice(0, -1).join('');
-    const n = bytes(e.target.value); $('#pNameCount').textContent = n > 18 ? `${24 - n} bytes left` : '';
+    const n = bytes(e.target.value); $('#pNameCount').textContent = n > 18 ? t('{0} bytes left', 24 - n) : '';
   }
 });
 const pinInput = {};
@@ -521,7 +1348,7 @@ function confirmDialog({ title, body, ok }) {
     const d = document.createElement('div');
     d.className = 'dialog';
     d.innerHTML = `<div class="box" role="alertdialog" aria-labelledby="dlgT"><h3 id="dlgT">${esc(title)}</h3><p>${esc(body)}</p>
-      <div class="btns"><button class="btn secondary" data-v="0">Cancel</button><button class="btn danger" data-v="1">${esc(ok)}</button></div></div>`;
+      <div class="btns"><button class="btn secondary" data-v="0">${t('Cancel')}</button><button class="btn danger" data-v="1">${esc(ok)}</button></div></div>`;
     d.addEventListener('click', e => {
       const b = e.target.closest('[data-v]');
       if (b || e.target === d) { d.remove(); res(b?.dataset.v === '1'); }
@@ -549,14 +1376,14 @@ function viewConnect() {
     <div class="hero">${knob('idle')}</div>
     <div class="panel">
       <div class="eyebrow"><span class="logo"></span>Doorknob</div>
-      <h1>Manage who can open your door.</h1>
+      <h1>${t('Manage who can open your door.')}</h1>
       <ol class="steps">
-        <li><span><b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.</span></li>
-        <li><span><b>Connect</b>, then type the 4-digit code the knob shows.</span></li>
+        <li><span>${t('<b>On the knob</b>, turn the ring and enter your admin PIN. A new knob shows a setup code on its own.')}</span></li>
+        <li><span>${t('<b>Connect</b>, then type the 4-digit code the knob shows.')}</span></li>
       </ol>
-      ${bt ? `<button class="btn primary block" data-act="connect" ${app.connecting ? 'disabled' : ''}>${ic('bt')}${app.connecting ? 'Connecting…' : 'Connect to knob'}</button>`
-           : `<div class="note">This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.</div>`}
-      <div class="row-links"><button class="btn ghost" data-act="demo">Try the demo</button><button class="btn ghost" data-act="demoNew">Demo a new knob</button></div>
+      ${bt ? `<button class="btn primary block" data-act="connect" ${app.connecting ? 'disabled' : ''}>${ic('bt')}${app.connecting ? t('Connecting…') : t('Connect to knob')}</button>`
+           : `<div class="note">${t('This browser can’t use Bluetooth. Use Chrome on a computer or Android, or the Bluefy browser on iPhone.')}</div>`}
+      <div class="row-links"><button class="btn ghost" data-act="demo">${t('Try the demo')}</button><button class="btn ghost" data-act="demoNew">${t('Demo a new knob')}</button></div>
     </div></div>`;
 }
 
@@ -564,12 +1391,12 @@ function viewCode() {
   return `<div class="onb">
     <div class="hero" style="--glow:rgba(255,159,10,.18)" id="codeKnob">${knob('admin', '––––')}</div>
     <div class="panel">
-      <div class="eyebrow"><span class="logo"></span>Connected${app.demo ? ' <span class="demo-tag">Demo</span>' : ''}</div>
-      <h1>Enter the code on your knob.</h1>
-      <p class="lead">It’s the 4-digit number under the gear. ${app.demo ? `Demo code: <b style="color:var(--text)">${knobConn.code}</b>.` : ''}</p>
-      ${pinHTML('code', 4, { label: 'Code from the knob' })}
+      <div class="eyebrow"><span class="logo"></span>${t('Connected')}${app.demo ? ` <span class="demo-tag">${t('Demo')}</span>` : ''}</div>
+      <h1>${t('Enter the code on your knob.')}</h1>
+      <p class="lead">${t('It’s the 4-digit number under the gear.')} ${app.demo ? t('Demo code: {0}.', `<b style="color:var(--text)">${knobConn.code}</b>`) : ''}</p>
+      ${pinHTML('code', 4, { label: t('Code from the knob') })}
       <p class="err" id="codeErr"></p>
-      <div class="row-links"><button class="btn ghost" data-act="cancel">Cancel</button></div>
+      <div class="row-links"><button class="btn ghost" data-act="cancel">${t('Cancel')}</button></div>
     </div></div>`;
 }
 pinInput.code = v => { const k = $('#codeKnob'); if (k) k.innerHTML = knob('admin', (v + '––––').slice(0, 4)); };
@@ -581,8 +1408,8 @@ pinDone.code = async (v, pin) => {
     await loadUsers();
     app.view = 'main'; render();
   } catch (e) {
-    if (++app.codeFails >= 3) return endSession('After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.');
-    pinError(pin, 'That code doesn’t match. Check the knob.', $('#codeErr'));
+    if (++app.codeFails >= 3) return endSession(t('After 3 wrong codes the knob left admin mode. Enter your admin PIN on the knob again, then connect.'));
+    pinError(pin, t('That code doesn’t match. Check the knob.'), $('#codeErr'));
   }
 };
 
@@ -591,26 +1418,26 @@ function viewSetup() {
   return `<div class="onb">
     <div class="hero" style="--glow:rgba(255,159,10,.18)">${knob('setup', app.code)}</div>
     <div class="panel">
-      <div class="eyebrow"><span class="logo"></span>New knob · step ${again ? 2 : 1} of 2</div>
-      <h1>${again ? 'Enter it again.' : 'Create an admin PIN.'}</h1>
-      <p class="lead">${again ? 'To make sure it’s right.' : 'You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.'}</p>
-      ${pinHTML('setupPin', 6, { mask: true, label: again ? 'Repeat admin PIN' : 'New admin PIN' })}
+      <div class="eyebrow"><span class="logo"></span>${t('New knob · step {0} of 2', again ? 2 : 1)}</div>
+      <h1>${again ? t('Enter it again.') : t('Create an admin PIN.')}</h1>
+      <p class="lead">${again ? t('To make sure it’s right.') : t('You’ll enter it on the knob’s ring whenever you want to manage it. 6 digits, nothing easy like 123456.')}</p>
+      ${pinHTML('setupPin', 6, { mask: true, label: again ? t('Repeat admin PIN') : t('New admin PIN') })}
       <p class="err" id="setupErr"></p>
     </div></div>`;
 }
 pinDone.setupPin = (v, pin) => adminPinStep(v, pin, $('#setupErr'), () => { app.setupFirst = ''; render(); }, async () => {
-  await loadUsers(); app.view = 'main'; render(); toast('Admin PIN set. Now add the first person.');
+  await loadUsers(); app.view = 'main'; render(); toast(t('Admin PIN set. Now add the first person.'));
 }, () => { render(); });
 
 /* shared by first setup and "Change admin PIN": first entry, then repeat */
 async function adminPinStep(v, pin, errEl, restart, done, next) {
   if (!app.setupFirst) {
-    if (weak(v)) return pinError(pin, 'Too easy to guess. Pick another.', errEl);
+    if (weak(v)) return pinError(pin, t('Too easy to guess. Pick another.'), errEl);
     app.setupFirst = v; return next();
   }
-  if (v !== app.setupFirst) { app.setupFirst = ''; restart(); return setTimeout(() => { const p = document.querySelector('.pin'); p && pinError(p, 'The PINs didn’t match. Start again.', p.parentElement.querySelector('.err')); }, 0); }
+  if (v !== app.setupFirst) { app.setupFirst = ''; restart(); return setTimeout(() => { const p = document.querySelector('.pin'); p && pinError(p, t('The PINs didn’t match. Start again.'), p.parentElement.querySelector('.err')); }, 0); }
   try { await knobConn.setAdminPin(v); app.setupFirst = ''; touch(); done(); }
-  catch { app.setupFirst = ''; restart(); setTimeout(() => { const p = document.querySelector('#sheet.open .pin') || document.querySelector('.pin'); p && pinError(p, 'Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)', p.parentElement.querySelector('.err')); }, 0); }
+  catch { app.setupFirst = ''; restart(); setTimeout(() => { const p = document.querySelector('#sheet.open .pin') || document.querySelector('.pin'); p && pinError(p, t('Not saved. Accept the Bluetooth pairing prompt on this computer, then try again. (It also can’t match anyone’s PIN.)'), p.parentElement.querySelector('.err')); }, 0); }
 }
 
 function viewEnded() {
@@ -618,9 +1445,9 @@ function viewEnded() {
     <div class="hero" style="--glow:rgba(120,120,130,.14)">${knob('idle')}</div>
     <div class="panel">
       <div class="eyebrow"><span class="logo"></span>Doorknob</div>
-      <h1>Session ended.</h1>
+      <h1>${t('Session ended.')}</h1>
       <p class="lead">${esc(app.reason)}</p>
-      <button class="btn primary block" data-act="restart">Connect again</button>
+      <button class="btn primary block" data-act="restart">${t('Connect again')}</button>
     </div></div>`;
 }
 
@@ -629,18 +1456,18 @@ const TABS = [['people', 'users', 'People'], ['activity', 'activity', 'Activity'
 function pill() { return `<span class="pill js-pill"><span class="dot"></span><span class="js-timer">${timerText()}</span></span>`; }
 function timerText() {
   const s = Math.max(0, Math.ceil((app.deadline - Date.now()) / 1000));
-  return `Connected · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return t('Connected · {0}', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 }
 function viewMain() {
   const nav = side => TABS.map(([k, i, l]) => `<button class="${app.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" ${app.tab === k ? 'aria-current="page"' : ''}>
-      ${ic(i)}<span>${l}</span>${side && k === 'people' ? `<span class="count">${app.users.length}</span>` : ''}</button>`).join('');
-  const demo = app.demo ? '<span class="demo-tag">DEMO</span>' : '';
+      ${ic(i)}<span>${t(l)}</span>${side && k === 'people' ? `<span class="count">${app.users.length}</span>` : ''}</button>`).join('');
+  const demo = app.demo ? `<span class="demo-tag">${t('Demo').toUpperCase()}</span>` : '';
   return `<div class="app">
     <aside class="side">
       <div class="brand"><span class="logo"></span>Doorknob ${demo}</div>
       <div class="knobwrap">${knob('admin', app.code)}${pill()}</div>
       <nav class="nav">${nav(true)}</nav>
-      <div class="foot"><button class="btn secondary sm block" data-act="end">${ic('logout')} End session</button></div>
+      <div class="foot"><button class="btn secondary sm block" data-act="end">${ic('logout')} ${t('End session')}</button></div>
     </aside>
     <header class="topbar"><div class="brand"><span class="logo"></span>Doorknob ${demo}</div>${pill()}</header>
     <main class="content" id="content">${viewTab()}</main>
@@ -653,24 +1480,24 @@ const rerenderTab = () => { const c = $('#content'); if (c) c.innerHTML = viewTa
 function viewPeople() {
   const us = app.users, n = us.length;
   const phones = us.filter(u => u.hasAddr).length, pins = us.filter(u => u.hasPin).length;
-  if (!n) return `<div class="head"><div><h1>People</h1><p class="sub">No one yet</p></div></div>
-    <div class="empty">${knob('idle')}<h2>No one can open the door yet</h2>
-      <p class="sub">Add people with their phone, a PIN, or both.</p>
-      <button class="btn primary" data-act="add">${ic('plus')} Add the first person</button></div>`;
-  return `<div class="head"><div><h1>People</h1><p class="sub">${n} of ${MAX_USERS} · ${phones} with phone · ${pins} with PIN</p></div>
-      <button class="btn primary sm" data-act="add" ${n >= MAX_USERS ? 'disabled' : ''}>${ic('plus')} Add</button></div>
-    ${n > 6 ? `<label class="search">${ic('search')}<input id="search" type="search" placeholder="Search" value="${esc(app.query)}" autocomplete="off"></label>` : ''}
+  if (!n) return `<div class="head"><div><h1>${t('People')}</h1><p class="sub">${t('No one yet')}</p></div></div>
+    <div class="empty">${knob('idle')}<h2>${t('No one can open the door yet')}</h2>
+      <p class="sub">${t('Add people with their phone, a PIN, or both.')}</p>
+      <button class="btn primary" data-act="add">${ic('plus')} ${t('Add the first person')}</button></div>`;
+  return `<div class="head"><div><h1>${t('People')}</h1><p class="sub">${t('{0} of {1} · {2} with phone · {3} with PIN', n, MAX_USERS, phones, pins)}</p></div>
+      <button class="btn primary sm" data-act="add" ${n >= MAX_USERS ? 'disabled' : ''}>${ic('plus')} ${t('Add')}</button></div>
+    ${n > 6 ? `<label class="search">${ic('search')}<input id="search" type="search" placeholder="${t('Search')}" value="${esc(app.query)}" autocomplete="off"></label>` : ''}
     <div class="group" id="plist">${peopleList()}</div>`;
 }
 function peopleList() {
   const q = app.query.trim().toLowerCase();
   const list = app.users.filter(u => !q || (u.label || '').toLowerCase().includes(q));
-  if (!list.length) return `<div class="row"><span class="sub">No one matches “${esc(app.query)}”.</span></div>`;
+  if (!list.length) return `<div class="row"><span class="sub">${t('No one matches “{0}”.', esc(app.query))}</span></div>`;
   return list.map(u => `<button class="row ${u.enabled ? '' : 'off'}" data-act="person" data-id="${u.id}">
-      ${avatar(u)}<span class="grow"><span class="name" style="display:block">${esc(u.label || 'Unnamed')}</span>
-      <span class="meta">${u.hasAddr ? `<span>${ic('phone')}Phone</span>` : ''}${u.hasPin ? `<span>${ic('key')}PIN</span>` : ''}
-        ${!u.hasAddr && !u.hasPin ? '<span>No way in yet</span>' : ''}</span></span>
-      ${u.enabled ? '' : '<span class="off-tag">Paused</span>'}${ic('chev', 'chev')}</button>`).join('');
+      ${avatar(u)}<span class="grow"><span class="name" style="display:block">${esc(u.label || t('Unnamed'))}</span>
+      <span class="meta">${u.hasAddr ? `<span>${ic('phone')}${t('Phone')}</span>` : ''}${u.hasPin ? `<span>${ic('key')}${t('PIN')}</span>` : ''}
+        ${!u.hasAddr && !u.hasPin ? `<span>${t('No way in yet')}</span>` : ''}</span></span>
+      ${u.enabled ? '' : `<span class="off-tag">${t('Paused')}</span>`}${ic('chev', 'chev')}</button>`).join('');
 }
 
 /* ---------- activity ---------- */
@@ -681,40 +1508,40 @@ function parseLog(csv) {
     return { time: +time, valid: valid === '1', uid: +uid, method, result, rssi: +rssi };
   }).reverse();
 }
-const signal = r => `${r >= -60 ? 'Strong' : r >= -70 ? 'Good' : 'Weak'} signal · ${r} dBm`;
+const signal = r => `${t(r >= -60 ? 'Strong signal' : r >= -70 ? 'Good signal' : 'Weak signal')} · ${r} dBm`;
 function describe(e) {
   const who = `<b>${esc(nameOf(e.uid))}</b>`;
-  if (e.result === 'opened' && e.method === 'phone') return { i: 'door', tone: 'green', t: `${who} opened with phone`, d: signal(e.rssi) };
-  if (e.result === 'opened' && e.method === 'pin') return { i: 'door', tone: 'green', t: `${who} opened with PIN` };
-  if (e.result === 'opened') return { i: 'shield', tone: 'amber', t: 'Admin mode started on the knob' };
-  if (e.result === 'denied' && e.method === 'admin') return { i: 'alert', tone: 'red', t: 'Wrong admin code', d: 'Typed on an admin page' };
-  if (e.result === 'denied') return { i: 'alert', tone: 'red', t: 'Wrong PIN' };
-  if (e.result === 'locked') return { i: 'lock', tone: 'red', t: 'PIN entry locked', d: 'Too many wrong PINs in a row' };
-  if (e.result === 'no_phone') return { i: 'bt', tone: 'gray', t: 'No phone nearby', d: 'Knob pressed, no paired phone close enough' };
-  if (e.method === 'setup') return { i: 'shield', tone: 'amber', t: 'Admin PIN created' };
-  return e.uid ? { i: 'gear', tone: 'amber', t: `Updated ${who}` } : { i: 'gear', tone: 'amber', t: 'Settings changed', d: 'Clock, admin PIN or session' };
+  if (e.result === 'opened' && e.method === 'phone') return { i: 'door', tone: 'green', t: t('{0} opened with phone', who), d: signal(e.rssi) };
+  if (e.result === 'opened' && e.method === 'pin') return { i: 'door', tone: 'green', t: t('{0} opened with PIN', who) };
+  if (e.result === 'opened') return { i: 'shield', tone: 'amber', t: t('Admin mode started on the knob') };
+  if (e.result === 'denied' && e.method === 'admin') return { i: 'alert', tone: 'red', t: t('Wrong admin code'), d: t('Typed on an admin page') };
+  if (e.result === 'denied') return { i: 'alert', tone: 'red', t: t('Wrong PIN') };
+  if (e.result === 'locked') return { i: 'lock', tone: 'red', t: t('PIN entry locked'), d: t('Too many wrong PINs in a row') };
+  if (e.result === 'no_phone') return { i: 'bt', tone: 'gray', t: t('No phone nearby'), d: t('Knob pressed, no paired phone close enough') };
+  if (e.method === 'setup') return { i: 'shield', tone: 'amber', t: t('Admin PIN created') };
+  return e.uid ? { i: 'gear', tone: 'amber', t: t('Updated {0}', who) } : { i: 'gear', tone: 'amber', t: t('Settings changed'), d: t('Clock, admin PIN or session') };
 }
 const matches = (e, f) => f === 'all' ||
   (f === 'opened' && e.result === 'opened' && e.method !== 'admin') ||
   (f === 'refused' && ['denied', 'locked', 'no_phone'].includes(e.result) && e.method !== 'admin') ||
   (f === 'admin' && (e.method === 'admin' || e.method === 'setup'));
 function dayOf(e) {
-  if (!e.valid) return 'Before the clock was set';
+  if (!e.valid) return t('Before the clock was set');
   const d = new Date(e.time * 1000), today = new Date();
   const days = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 864e5);
-  return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+  return days === 0 ? t('Today') : days === 1 ? t('Yesterday') : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
 }
 const timeOf = e => e.valid ? new Date(e.time * 1000).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-                            : `${Math.round(e.time / 60)} min after power-on`;
+                            : t('{0} min after power-on', Math.round(e.time / 60));
 function viewActivity() {
   if (!app.log && !app.logLoading) loadLog();
-  const head = `<div class="head"><div><h1>Activity</h1><p class="sub">${app.log ? `${app.log.length} events kept on the knob` : 'Reading from the knob…'}</p></div>
-    <div class="head-actions"><button class="icon-btn" data-act="refreshLog" aria-label="Refresh">${ic('refresh')}</button>
+  const head = `<div class="head"><div><h1>${t('Activity')}</h1><p class="sub">${app.log ? t('{0} events kept on the knob', app.log.length) : t('Reading from the knob…')}</p></div>
+    <div class="head-actions"><button class="icon-btn" data-act="refreshLog" aria-label="${t('Refresh')}">${ic('refresh')}</button>
     <button class="btn secondary sm" data-act="exportLog" ${app.log ? '' : 'disabled'}>${ic('download')} CSV</button></div></div>
-    <div class="seg" role="tablist">${FILTERS.map(([k, l]) => `<button role="tab" aria-selected="${app.filter === k}" class="${app.filter === k ? 'on' : ''}" data-act="filter" data-f="${k}">${l}</button>`).join('')}</div>`;
+    <div class="seg" role="tablist">${FILTERS.map(([k, l]) => `<button role="tab" aria-selected="${app.filter === k}" class="${app.filter === k ? 'on' : ''}" data-act="filter" data-f="${k}">${t(l)}</button>`).join('')}</div>`;
   if (!app.log) return head + '<div class="skel"></div>'.repeat(6);
   const list = app.log.filter(e => matches(e, app.filter));
-  if (!list.length) return head + `<div class="empty"><h2>Nothing here yet</h2><p class="sub">Events show up as people use the knob.</p></div>`;
+  if (!list.length) return head + `<div class="empty"><h2>${t('Nothing here yet')}</h2><p class="sub">${t('Events show up as people use the knob.')}</p></div>`;
   let html = '', day = null;
   for (const e of list) {
     const d = dayOf(e);
@@ -727,7 +1554,7 @@ function viewActivity() {
 async function loadLog() {
   app.logLoading = true;
   try { app.logCsv = await knobConn.readLog(); app.log = parseLog(app.logCsv); }
-  catch { app.log = []; toast('Couldn’t read the activity log'); }
+  catch { app.log = []; toast(t('Couldn’t read the activity log')); }
   app.logLoading = false;
   if (app.view === 'main' && app.tab === 'activity') rerenderTab();
 }
@@ -735,23 +1562,23 @@ async function loadLog() {
 /* ---------- settings ---------- */
 function viewSettings() {
   const now = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  return `<div class="head"><div><h1>Settings</h1></div></div>
-    <div class="sec-title" style="margin-top:8px">Security</div>
-    <div class="group"><button class="row" data-act="adminPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">Admin PIN</span>
-      <span class="meta">Entered on the knob to start admin mode</span></span><span class="val">Change</span>${ic('chev', 'chev')}</button></div>
-    <div class="sec-title">Knob</div>
+  return `<div class="head"><div><h1>${t('Settings')}</h1></div></div>
+    <div class="sec-title" style="margin-top:8px">${t('Security')}</div>
+    <div class="group"><button class="row" data-act="adminPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">${t('Admin PIN')}</span>
+      <span class="meta">${t('Entered on the knob to start admin mode')}</span></span><span class="val">${t('Change')}</span>${ic('chev', 'chev')}</button></div>
+    <div class="sec-title">${t('Knob')}</div>
     <div class="group">
-      <div class="row">${tint('clock', 'blue')}<span class="grow"><span class="name" style="display:block">Clock</span><span class="meta">Set from this device when you connected</span></span><span class="val">${now}</span></div>
-      <div class="row">${tint('users', 'green')}<span class="grow"><span class="name" style="display:block">People</span><span class="meta">Phones and PINs</span></span><span class="val">${app.users.length} of ${MAX_USERS}</span></div>
-      <div class="row">${tint('activity', 'gray')}<span class="grow"><span class="name" style="display:block">Activity log</span><span class="meta">Keeps the latest ${LOG_CAP.toLocaleString()} events</span></span><span class="val">${app.log ? app.log.length : '—'}</span></div>
+      <div class="row">${tint('clock', 'blue')}<span class="grow"><span class="name" style="display:block">${t('Clock')}</span><span class="meta">${t('Set from this device when you connected')}</span></span><span class="val">${now}</span></div>
+      <div class="row">${tint('users', 'green')}<span class="grow"><span class="name" style="display:block">${t('People')}</span><span class="meta">${t('Phones and PINs')}</span></span><span class="val">${t('{0} of {1}', app.users.length, MAX_USERS)}</span></div>
+      <div class="row">${tint('activity', 'gray')}<span class="grow"><span class="name" style="display:block">${t('Activity log')}</span><span class="meta">${t('Keeps the latest {0} events', LOG_CAP.toLocaleString())}</span></span><span class="val">${app.log ? app.log.length : '—'}</span></div>
     </div>
-    <div class="sec-title">Session</div>
+    <div class="sec-title">${t('Session')}</div>
     <div class="group">
-      <div class="row">${tint('shield', 'gray')}<span class="grow"><span class="name" style="display:block">Admin session</span>
-        <span class="meta">Ends after 5 minutes without changes, or when someone presses the knob</span></span></div>
-      <button class="row" data-act="end" style="color:var(--red)">${tint('logout', 'red')}<span class="grow name">End session</span></button>
+      <div class="row">${tint('shield', 'gray')}<span class="grow"><span class="name" style="display:block">${t('Admin session')}</span>
+        <span class="meta">${t('Ends after 5 minutes without changes, or when someone presses the knob')}</span></span></div>
+      <button class="row" data-act="end" style="color:var(--red)">${tint('logout', 'red')}<span class="grow name">${t('End session')}</span></button>
     </div>
-    <p class="footnote">Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.</p>`;
+    <p class="footnote">${t('Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.')}</p>`;
 }
 
 /* ---------- sheets ---------- */
@@ -774,60 +1601,60 @@ function openPerson(id) {
   const u = app.users.find(x => x.id === id);
   if (!u) return;
   app.edit = { id, clearPin: false };
-  openSheet('Person', `
-    <div class="sh-hero">${avatar(u)}<h2>${esc(u.label || 'Unnamed')}</h2></div>
-    <label class="field"><span>Name</span><input class="input" id="pName" value="${esc(u.label)}" autocomplete="off" placeholder="e.g. Alex"><small class="hint" id="pNameCount"></small></label>
+  openSheet(t('Person'), `
+    <div class="sh-hero">${avatar(u)}<h2>${esc(u.label || t('Unnamed'))}</h2></div>
+    <label class="field"><span>${t('Name')}</span><input class="input" id="pName" value="${esc(u.label)}" autocomplete="off" placeholder="${t('e.g. Alex')}"><small class="hint" id="pNameCount"></small></label>
     <div class="group">
-      <label class="row">${tint('door', 'green')}<span class="grow"><span class="name" style="display:block">Can open the door</span><span class="meta">Turn off to pause without removing</span></span>
+      <label class="row">${tint('door', 'green')}<span class="grow"><span class="name" style="display:block">${t('Can open the door')}</span><span class="meta">${t('Turn off to pause without removing')}</span></span>
         <input type="checkbox" class="switch" id="pEnabled" ${u.enabled ? 'checked' : ''}></label>
-      <div class="row">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">${u.hasAddr ? 'Phone paired' : 'No phone'}</span>
-        <span class="meta">${u.hasAddr ? 'Opens when they press the knob nearby' : 'Phones are added by pairing a new person'}</span></span></div>
-      <div class="row">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">PIN</span><span class="meta" id="pPinState">${u.hasPin ? 'Set' : 'Not set'}</span></span>
-        <button class="btn ghost" data-act="pinEdit">${u.hasPin ? 'Change' : 'Add PIN'}</button></div>
+      <div class="row">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">${u.hasAddr ? t('Phone paired') : t('No phone')}</span>
+        <span class="meta">${u.hasAddr ? t('Opens when they press the knob nearby') : t('Phones are added by pairing a new person')}</span></span></div>
+      <div class="row">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">${t('PIN')}</span><span class="meta" id="pPinState">${u.hasPin ? t('Set') : t('Not set')}</span></span>
+        <button class="btn ghost" data-act="pinEdit">${u.hasPin ? t('Change') : t('Add PIN')}</button></div>
     </div>
-    <div class="field" id="pinBox" hidden><span>New 6-digit PIN</span>${pinHTML('pPin', 6, { label: 'New PIN' })}
-      <small class="hint">Tell them the PIN yourself. The knob never shows it.</small>
-      ${u.hasPin ? '<button class="btn ghost" data-act="pinClear" style="justify-self:start;margin-left:-10px">Remove their PIN instead</button>' : ''}</div>
+    <div class="field" id="pinBox" hidden><span>${t('New 6-digit PIN')}</span>${pinHTML('pPin', 6, { label: t('New PIN') })}
+      <small class="hint">${t('Tell them the PIN yourself. The knob never shows it.')}</small>
+      ${u.hasPin ? `<button class="btn ghost" data-act="pinClear" style="justify-self:start;margin-left:-10px">${t('Remove their PIN instead')}</button>` : ''}</div>
     <p class="err" id="pErr"></p>
-    <div class="stack"><button class="btn primary block" data-act="savePerson">Save</button>
-      <button class="btn danger block" data-act="removePerson">${ic('trash')} Remove ${esc(firstName(u))}</button></div>`);
+    <div class="stack"><button class="btn primary block" data-act="savePerson">${t('Save')}</button>
+      <button class="btn danger block" data-act="removePerson">${ic('trash')} ${t('Remove {0}', esc(firstName(u)))}</button></div>`);
 }
 
 function openAdd() {
-  if (app.users.length >= MAX_USERS) return toast('The knob is full. Remove someone first.');
-  openSheet('Add person', `
-    <p class="lead">How will they open the door?</p>
+  if (app.users.length >= MAX_USERS) return toast(t('The knob is full. Remove someone first.'));
+  openSheet(t('Add person'), `
+    <p class="lead">${t('How will they open the door?')}</p>
     <div class="stack">
-      <button class="choice" data-act="addPhone">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">With their phone</span>
-        <span class="meta">They press the knob with the phone in a pocket. No app needed.</span></span>${ic('chev', 'chev')}</button>
-      <button class="choice" data-act="addPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">With a PIN only</span>
-        <span class="meta">They turn the ring and enter 6 digits. Good for guests.</span></span>${ic('chev', 'chev')}</button>
+      <button class="choice" data-act="addPhone">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">${t('With their phone')}</span>
+        <span class="meta">${t('They press the knob with the phone in a pocket. No app needed.')}</span></span>${ic('chev', 'chev')}</button>
+      <button class="choice" data-act="addPin">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">${t('With a PIN only')}</span>
+        <span class="meta">${t('They turn the ring and enter 6 digits. Good for guests.')}</span></span>${ic('chev', 'chev')}</button>
     </div>`);
 }
 
 async function startPairing() {
-  openSheet('Pair a phone', `
+  openSheet(t('Pair a phone'), `
     <div class="sh-hero">${knob('pairing', '••••••')}</div>
     <ol class="steps">
-      <li><span>On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.</span></li>
-      <li><span>Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.</span></li>
+      <li><span>${t('On their phone open <b>Settings → Bluetooth</b> and tap <b>Doorknob</b>.')}</span></li>
+      <li><span>${t('Both screens show the same 6 digits. Accept on the phone, then <b>press the knob</b>.')}</span></li>
     </ol>
-    <div class="stack"><div class="bar"><i id="pairBar"></i></div><p class="hint center" id="pairLeft">Knob is visible for ${PAIR_S} s</p></div>
-    <button class="btn secondary block" data-act="closeSheet">Cancel</button>`);
+    <div class="stack"><div class="bar"><i id="pairBar"></i></div><p class="hint center" id="pairLeft">${t('Knob is visible for {0} s', PAIR_S)}</p></div>
+    <button class="btn secondary block" data-act="closeSheet">${t('Cancel')}</button>`);
   app.pair = { left: PAIR_S };
   try { await knobConn.startPair(onPaired); touch(); }
-  catch { cancelPairing(); return openSheet('Pair a phone', `<p class="lead">The knob didn’t start pairing.</p><button class="btn primary block" data-act="addPhone">Try again</button>`); }
+  catch { cancelPairing(); return openSheet(t('Pair a phone'), `<p class="lead">${t('The knob didn’t start pairing.')}</p><button class="btn primary block" data-act="addPhone">${t('Try again')}</button>`); }
   if (!app.pair) return;
   app.pair.timer = setInterval(() => {
     if (!app.pair) return;
     app.pair.left--;
     const bar = $('#pairBar'), left = $('#pairLeft');
     if (bar) bar.style.transform = `scaleX(${app.pair.left / PAIR_S})`;
-    if (left) left.textContent = `${app.pair.left} s left`;
+    if (left) left.textContent = t('{0} s left', app.pair.left);
     if (app.pair.left <= 0) {
       cancelPairing();
-      openSheet('Pair a phone', `<div class="sh-hero">${knob('admin', app.code)}<h2>No phone paired</h2><p class="sub">The 60 seconds ran out. Keep the phone close to the knob and try again.</p></div>
-        <button class="btn primary block" data-act="addPhone">Try again</button>`);
+      openSheet(t('Pair a phone'), `<div class="sh-hero">${knob('admin', app.code)}<h2>${t('No phone paired')}</h2><p class="sub">${t('The 60 seconds ran out. Keep the phone close to the knob and try again.')}</p></div>
+        <button class="btn primary block" data-act="addPhone">${t('Try again')}</button>`);
     }
   }, 1000);
 }
@@ -837,21 +1664,21 @@ async function onPaired(id) {
   cancelPairing(); touch();
   await loadUsers();
   app.edit = { id, clearPin: false };
-  openSheet('Phone paired', `
-    <div class="sh-hero">${knob('paired', `Person ${id}`)}<h2>Paired</h2><p class="sub">Give them a name so you know who opened the door.</p></div>
-    <label class="field"><span>Name</span><input class="input" id="pName" autocomplete="off" placeholder="e.g. Dana"><small class="hint" id="pNameCount"></small></label>
-    <div class="field"><span>PIN too (optional)</span>${pinHTML('pPin', 6, { label: 'Optional PIN' })}</div>
+  openSheet(t('Phone paired'), `
+    <div class="sh-hero">${knob('paired', `Person ${id}`)}<h2>${t('Paired')}</h2><p class="sub">${t('Give them a name so you know who opened the door.')}</p></div>
+    <label class="field"><span>${t('Name')}</span><input class="input" id="pName" autocomplete="off" placeholder="${t('e.g. Dana')}"><small class="hint" id="pNameCount"></small></label>
+    <div class="field"><span>${t('PIN too (optional)')}</span>${pinHTML('pPin', 6, { label: t('Optional PIN') })}</div>
     <p class="err" id="pErr"></p>
-    <button class="btn primary block" data-act="savePerson">Save</button>`);
+    <button class="btn primary block" data-act="savePerson">${t('Save')}</button>`);
   $('#pName').focus();
 }
 function openAddPin() {
   app.edit = { id: freeId(app.users), clearPin: false, isNew: true };
-  openSheet('Add with PIN', `
-    <label class="field"><span>Name</span><input class="input" id="pName" autocomplete="off" placeholder="e.g. Guest"><small class="hint" id="pNameCount"></small></label>
-    <div class="field"><span>6-digit PIN</span>${pinHTML('pPin', 6, { label: 'PIN' })}<small class="hint">Tell them the PIN yourself. The knob never shows it.</small></div>
+  openSheet(t('Add with PIN'), `
+    <label class="field"><span>${t('Name')}</span><input class="input" id="pName" autocomplete="off" placeholder="${t('e.g. Guest')}"><small class="hint" id="pNameCount"></small></label>
+    <div class="field"><span>${t('6-digit PIN')}</span>${pinHTML('pPin', 6, { label: t('PIN') })}<small class="hint">${t('Tell them the PIN yourself. The knob never shows it.')}</small></div>
     <p class="err" id="pErr"></p>
-    <button class="btn primary block" data-act="savePerson">Add person</button>`);
+    <button class="btn primary block" data-act="savePerson">${t('Add person')}</button>`);
   $('#pName').focus();
 }
 async function savePerson(btn) {
@@ -862,36 +1689,36 @@ async function savePerson(btn) {
   const pinEl = $('#pPin'), pinOpen = pinEl && !pinEl.closest('[hidden]');
   const pin = pinOpen ? pinEl.querySelector('input').value : '';
   const err = $('#pErr');
-  if (pin && pin.length !== 6) return pinError(pinEl, 'The PIN needs 6 digits.', err);
-  if (isNew && !pin) return pinError(pinEl, 'Add a 6-digit PIN.', err);
-  if (pin && weak(pin)) return pinError(pinEl, 'Too easy to guess. Pick another.', err);
+  if (pin && pin.length !== 6) return pinError(pinEl, t('The PIN needs 6 digits.'), err);
+  if (isNew && !pin) return pinError(pinEl, t('Add a 6-digit PIN.'), err);
+  if (pin && weak(pin)) return pinError(pinEl, t('Too easy to guess. Pick another.'), err);
   btn.disabled = true;
   try {
     await knobConn.saveUser({ id, label, enabled, pin: pin || null, clearPin: clearPin && !pin });
     touch(); await loadUsers(); closeSheet(); rerender();
-    toast(isNew ? `${label || 'Person'} added` : u && !u.label && label ? `${label} added` : 'Saved');
+    toast(isNew ? t('{0} added', label || t('Person')) : u && !u.label && label ? t('{0} added', label) : t('Saved'));
   } catch {
     btn.disabled = false;
-    if (pin) pinError(pinEl, 'That PIN is already used by someone else or by the admin.', err);
-    else err.textContent = 'The knob didn’t accept the change. Try again.';
+    if (pin) pinError(pinEl, t('That PIN is already used by someone else or by the admin.'), err);
+    else err.textContent = t('The knob didn’t accept the change. Try again.');
   }
 }
 async function removePerson() {
   const u = app.users.find(x => x.id === app.edit.id);
-  const name = u.label || 'this person';
-  if (!await confirmDialog({ title: `Remove ${name}?`, body: 'Their phone and PIN stop working right away. This can’t be undone.', ok: 'Remove' })) return;
-  try { await knobConn.delUser(u.id); touch(); await loadUsers(); closeSheet(); rerender(); toast(`${name} removed`); }
-  catch { $('#pErr').textContent = 'The knob didn’t remove them. Try again.'; }
+  const name = u.label || t('this person');
+  if (!await confirmDialog({ title: t('Remove {0}?', name), body: t('Their phone and PIN stop working right away. This can’t be undone.'), ok: t('Remove') })) return;
+  try { await knobConn.delUser(u.id); touch(); await loadUsers(); closeSheet(); rerender(); toast(t('{0} removed', name)); }
+  catch { $('#pErr').textContent = t('The knob didn’t remove them. Try again.'); }
 }
 
 function openAdminPin() {
   const again = !!app.setupFirst;
-  openSheet('Admin PIN', `
+  openSheet(t('Admin PIN'), `
     <div class="sh-hero">${knob('admin', app.code)}</div>
-    <div class="field"><span>${again ? 'Enter the new PIN again' : 'New 6-digit admin PIN'}</span>${pinHTML('adminPinNew', 6, { mask: true, label: 'New admin PIN' })}
-      <p class="err" id="apErr"></p><small class="hint">It can’t match anyone’s PIN, and nothing easy like 123456.</small></div>`);
+    <div class="field"><span>${again ? t('Enter the new PIN again') : t('New 6-digit admin PIN')}</span>${pinHTML('adminPinNew', 6, { mask: true, label: t('New admin PIN') })}
+      <p class="err" id="apErr"></p><small class="hint">${t('It can’t match anyone’s PIN, and nothing easy like 123456.')}</small></div>`);
 }
-pinDone.adminPinNew = (v, pin) => adminPinStep(v, pin, $('#apErr'), openAdminPin, () => { closeSheet(); toast('Admin PIN changed'); }, openAdminPin);
+pinDone.adminPinNew = (v, pin) => adminPinStep(v, pin, $('#apErr'), openAdminPin, () => { closeSheet(); toast(t('Admin PIN changed')); }, openAdminPin);
 
 /* ======================= Session ======================= */
 async function loadUsers() { app.users = await knobConn.listUsers(); }
@@ -907,17 +1734,17 @@ function endSession(reason) {
 async function connect(k) {
   app.connecting = true; render();
   try {
-    await k.connect(() => { if (knobConn === k) endSession('The knob ended the session: it was pressed, timed out, or went out of range.'); });
+    await k.connect(() => { if (knobConn === k) endSession(t('The knob ended the session: it was pressed, timed out, or went out of range.')); });
     knobConn = k; app.demo = !!k.demo; app.view = 'code'; app.codeFails = 0;
   } catch (e) {
-    if (e.name !== 'NotFoundError') toast('Couldn’t connect. Is the knob in admin mode and nearby?');
+    if (e.name !== 'NotFoundError') toast(t('Couldn’t connect. Is the knob in admin mode and nearby?'));
   }
   app.connecting = false; render();
 }
 setInterval(() => {
   if (app.view !== 'main') return;
   const left = app.deadline - Date.now();
-  if (left <= 0) return endSession('Admin mode timed out after 5 minutes without changes.');
+  if (left <= 0) return endSession(t('Admin mode timed out after 5 minutes without changes.'));
   document.querySelectorAll('.js-timer').forEach(t => t.textContent = timerText());
   document.querySelectorAll('.js-pill').forEach(p => p.classList.toggle('warn', left < 60000));
 }, 1000);
@@ -929,7 +1756,7 @@ const actions = {
   demoNew: () => connect(new MockKnob(true)),
   cancel: () => endSession(''),
   restart: () => endSession(''),
-  end: () => endSession('You ended the session. The knob is back to normal.'),
+  end: () => endSession(t('You ended the session. The knob is back to normal.')),
   tab: d => { app.tab = d.tab; app.query = ''; render(); window.scrollTo(0, 0); },
   add: openAdd,
   addPhone: startPairing,
@@ -937,7 +1764,7 @@ const actions = {
   person: d => openPerson(+d.id),
   closeSheet,
   pinEdit: () => { const b = $('#pinBox'); b.hidden = false; app.edit.clearPin = false; b.querySelector('input').focus(); },
-  pinClear: () => { app.edit.clearPin = true; $('#pinBox').hidden = true; $('#pPinState').textContent = 'Will be removed when you save'; },
+  pinClear: () => { app.edit.clearPin = true; $('#pinBox').hidden = true; $('#pPinState').textContent = t('Will be removed when you save'); },
   savePerson: (d, btn) => savePerson(btn),
   removePerson,
   filter: d => { app.filter = d.f; rerenderTab(); },
@@ -957,6 +1784,8 @@ document.addEventListener('click', e => {
 $('#backdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('open') && !$('.dialog')) closeSheet(); });
 
+document.documentElement.lang = LANG;
+$('#sheet [data-act="closeSheet"]').setAttribute('aria-label', t('Close'));
 render();
 </script>
 </body>
