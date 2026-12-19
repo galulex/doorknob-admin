@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#000000">
 <title>Doorknob</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- never holds up the page on a weak network -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
     --bg:#000; --side:#0a0a0b; --surface:#1c1c1e; --surface2:#2c2c2e; --surface3:#3a3a3c; --sheet:#141416;
@@ -216,6 +218,8 @@
   .sh-hero h2 { font-size:24px; font-weight:700; letter-spacing:-.02em; word-break:break-word; }
   .sh-hero .avatar { width:76px; height:76px; font-size:26px; }
   .sh-hero .knob { --d:170px; }
+  .guest-pin { font:600 52px Montserrat, sans-serif; letter-spacing:.12em; margin-right:-.12em; padding:18px 0 4px; user-select:all; -webkit-user-select:all; }
+  .acts { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
   .field { display:grid; gap:8px; }
   .field > span { font-size:13px; color:var(--text2); font-weight:500; }
   .input { height:50px; border-radius:12px; background:var(--surface); border:1.5px solid transparent; padding:0 14px; font-size:17px; width:100%; }
@@ -308,17 +312,17 @@ class BleKnob {
       for (let o = 0; o + 34 <= dv.byteLength; o += 34) {
         const f = dv.getUint8(o + 1);
         const label = new TextDecoder().decode(new Uint8Array(dv.buffer, dv.byteOffset + o + 8, 24)).replace(/\0.*$/s, '');
-        out.push({ id: dv.getUint8(o), enabled: !!(f & 1), hasAddr: !!(f & 2), hasPin: !!(f & 4),
+        out.push({ id: dv.getUint8(o), enabled: !!(f & 1), hasAddr: !!(f & 2), hasPin: !!(f & 4), once: !!(f & 8),
                    addr: hex(new Uint8Array(dv.buffer, dv.byteOffset + o + 2, 6)), label });
       }
     }
     return out;
   }
-  async saveUser({ id, label, pin, clearPin, enabled }) {
+  async saveUser({ id, label, pin, clearPin, enabled, once }) {
     const enc = new TextEncoder().encode(label);
     const buf = new Uint8Array(8 + enc.length);
     buf[0] = id;
-    buf[1] = (enabled ? 1 : 0) | (pin ? 2 : 0) | (clearPin ? 4 : 0);
+    buf[1] = (enabled ? 1 : 0) | (pin ? 2 : 0) | (clearPin ? 4 : 0) | (once ? 8 : 0);
     if (pin) buf.set(new TextEncoder().encode(pin), 2);
     buf.set(enc, 8);
     await this.c.userSet.writeValue(buf);
@@ -388,14 +392,14 @@ class MockKnob {
   }
   async listUsers() {
     await sleep(150);
-    return this.users.map(u => ({ id: u.id, label: u.label, enabled: u.enabled, hasAddr: !!u.addr, hasPin: !!u.pin, addr: u.addr || '' }));
+    return this.users.map(u => ({ id: u.id, label: u.label, enabled: u.enabled, hasAddr: !!u.addr, hasPin: !!u.pin, once: !!u.once, addr: u.addr || '' }));
   }
-  async saveUser({ id, label, pin, clearPin, enabled }) {
+  async saveUser({ id, label, pin, clearPin, enabled, once }) {
     await sleep(300);
     if (pin && (this.taken(pin, id) || pin === this.adminPin)) throw new Error('dup');
     let u = this.users.find(x => x.id === id);
     if (!u) { u = { id, addr: null, pin: null }; this.users.push(u); this.users.sort((a, b) => a.id - b.id); }
-    Object.assign(u, { label, enabled });
+    Object.assign(u, { label, enabled, once });
     if (clearPin) u.pin = null; else if (pin) u.pin = pin;
     this.log(id, 'admin', 'admin_action');
   }
@@ -422,6 +426,19 @@ class MockKnob {
 /* English is the key; the first browser language we have wins, English otherwise. */
 const I18N = {
 "es": {
+"Guest PIN": "PIN de invitado",
+"One-time guest PIN": "PIN de invitado de un solo uso",
+"Guest": "Invitado",
+"One-time PIN": "PIN de un solo uso",
+"PIN used": "PIN ya usado",
+"Opens the door once, then stops working.": "Abre la puerta una vez y deja de funcionar.",
+"Send it now. The knob never shows it again.": "Envíalo ahora. El pomo no lo vuelve a mostrar.",
+"Share": "Compartir",
+"Copy PIN": "Copiar PIN",
+"Copied": "Copiado",
+"Couldn’t copy. Select the PIN by hand.": "No se pudo copiar. Selecciona el PIN a mano.",
+"Couldn’t share. Copy the PIN instead.": "No se pudo compartir. Copia el PIN.",
+"Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.": "Tu PIN de la puerta: {0}. Gira el anillo hasta cada dígito y pulsa para confirmarlo, 6 veces. Funciona una sola vez.",
 "Power": "Energía",
 "Screen off after": "Apagar pantalla tras",
 "The knob then sleeps until a press or turn": "Después el pomo duerme hasta que lo pulses o gires",
@@ -593,6 +610,19 @@ const I18N = {
 "Will be removed when you save": "Se quitará al guardar"
 },
 "it": {
+"Guest PIN": "PIN ospite",
+"One-time guest PIN": "PIN ospite monouso",
+"Guest": "Ospite",
+"One-time PIN": "PIN monouso",
+"PIN used": "PIN già usato",
+"Opens the door once, then stops working.": "Apre la porta una volta, poi smette di funzionare.",
+"Send it now. The knob never shows it again.": "Invialo ora. La manopola non lo mostra più.",
+"Share": "Condividi",
+"Copy PIN": "Copia PIN",
+"Copied": "Copiato",
+"Couldn’t copy. Select the PIN by hand.": "Copia non riuscita. Seleziona il PIN a mano.",
+"Couldn’t share. Copy the PIN instead.": "Condivisione non riuscita. Copia il PIN.",
+"Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.": "Il tuo PIN per la porta: {0}. Gira l’anello su ogni cifra e premi per confermarla, 6 volte. Funziona una sola volta.",
 "Power": "Energia",
 "Screen off after": "Spegni schermo dopo",
 "The knob then sleeps until a press or turn": "Poi la manopola dorme finché non la premi o la giri",
@@ -764,6 +794,19 @@ const I18N = {
 "Will be removed when you save": "Verrà rimosso al salvataggio"
 },
 "pt": {
+"Guest PIN": "PIN de visita",
+"One-time guest PIN": "PIN de visita de uso único",
+"Guest": "Visita",
+"One-time PIN": "PIN de uso único",
+"PIN used": "PIN já usado",
+"Opens the door once, then stops working.": "Abre a porta uma vez e depois para de funcionar.",
+"Send it now. The knob never shows it again.": "Envie agora. O botão não mostra o PIN de novo.",
+"Share": "Compartilhar",
+"Copy PIN": "Copiar PIN",
+"Copied": "Copiado",
+"Couldn’t copy. Select the PIN by hand.": "Não foi possível copiar. Selecione o PIN à mão.",
+"Couldn’t share. Copy the PIN instead.": "Não foi possível compartilhar. Copie o PIN.",
+"Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.": "Seu PIN da porta: {0}. Gire o anel até cada dígito e pressione para confirmar, 6 vezes. Funciona uma única vez.",
 "Power": "Energia",
 "Screen off after": "Desligar tela após",
 "The knob then sleeps until a press or turn": "Depois o botão dorme até ser pressionado ou girado",
@@ -935,6 +978,19 @@ const I18N = {
 "Will be removed when you save": "Será removido ao salvar"
 },
 "zh": {
+"Guest PIN": "访客 PIN",
+"One-time guest PIN": "一次性访客 PIN",
+"Guest": "访客",
+"One-time PIN": "一次性 PIN",
+"PIN used": "PIN 已使用",
+"Opens the door once, then stops working.": "只能开门一次，之后失效。",
+"Send it now. The knob never shows it again.": "请现在发送，旋钮不会再次显示。",
+"Share": "分享",
+"Copy PIN": "复制 PIN",
+"Copied": "已复制",
+"Couldn’t copy. Select the PIN by hand.": "无法复制，请手动选择 PIN。",
+"Couldn’t share. Copy the PIN instead.": "无法分享，请复制 PIN。",
+"Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.": "您的开门 PIN：{0}。转动圆环选择数字，按下确认，共 6 次。仅可使用一次。",
 "Power": "电源",
 "Screen off after": "自动熄屏时间",
 "The knob then sleeps until a press or turn": "之后旋钮休眠，按下或转动即可唤醒",
@@ -1106,6 +1162,19 @@ const I18N = {
 "Will be removed when you save": "保存后将移除"
 },
 "uk": {
+"Guest PIN": "PIN для гостя",
+"One-time guest PIN": "Одноразовий PIN для гостя",
+"Guest": "Гість",
+"One-time PIN": "Одноразовий PIN",
+"PIN used": "PIN використано",
+"Opens the door once, then stops working.": "Відчиняє двері один раз, потім не діє.",
+"Send it now. The knob never shows it again.": "Надішліть зараз. Ручка більше його не покаже.",
+"Share": "Поділитися",
+"Copy PIN": "Копіювати PIN",
+"Copied": "Скопійовано",
+"Couldn’t copy. Select the PIN by hand.": "Не вдалося скопіювати. Виділіть PIN вручну.",
+"Couldn’t share. Copy the PIN instead.": "Не вдалося поділитися. Скопіюйте PIN.",
+"Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.": "Ваш PIN для дверей: {0}. Поверніть кільце до цифри й натисніть, щоб підтвердити, 6 разів. Діє один раз.",
 "Power": "Живлення",
 "Screen off after": "Вимикати екран через",
 "The knob then sleeps until a press or turn": "Потім ручка спить, доки її не натиснуть або повернуть",
@@ -1299,6 +1368,8 @@ const IC = {
   activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
   key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/>',
+  share: '<path d="M12 15V3M7.5 7 12 2.5 16.5 7"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   chev: '<path d="m9 18 6-6-6-6"/>',
   search: '<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/>',
@@ -1522,15 +1593,17 @@ function viewMain() {
 const viewTab = () => ({ people: viewPeople, activity: viewActivity, settings: viewSettings })[app.tab]();
 const rerenderTab = () => { const c = $('#content'); if (c) c.innerHTML = viewTab(); };
 
+/* older firmware (no settings either) would keep a guest PIN working forever */
+const guestBtn = () => app.settings ? `<button class="btn secondary sm" data-act="guestPin">${ic('key')} ${t('Guest PIN')}</button>` : '';
 function viewPeople() {
   const us = app.users, n = us.length;
   const phones = us.filter(u => u.hasAddr).length, pins = us.filter(u => u.hasPin).length;
   if (!n) return `<div class="head"><div><h1>${t('People')}</h1><p class="sub">${t('No one yet')}</p></div></div>
     <div class="empty">${knob('idle')}<h2>${t('No one can open the door yet')}</h2>
       <p class="sub">${t('Add people with their phone, a PIN, or both.')}</p>
-      <button class="btn primary" data-act="add">${ic('plus')} ${t('Add the first person')}</button></div>`;
+      <button class="btn primary" data-act="add">${ic('plus')} ${t('Add the first person')}</button>${guestBtn()}</div>`;
   return `<div class="head"><div><h1>${t('People')}</h1><p class="sub">${t('{0} of {1} · {2} with phone · {3} with PIN', n, MAX_USERS, phones, pins)}</p></div>
-      <button class="btn primary sm" data-act="add" ${n >= MAX_USERS ? 'disabled' : ''}>${ic('plus')} ${t('Add')}</button></div>
+      <div class="acts">${guestBtn()}<button class="btn primary sm" data-act="add" ${n >= MAX_USERS ? 'disabled' : ''}>${ic('plus')} ${t('Add')}</button></div></div>
     ${n > 6 ? `<label class="search">${ic('search')}<input id="search" type="search" placeholder="${t('Search')}" value="${esc(app.query)}" autocomplete="off"></label>` : ''}
     <div class="group" id="plist">${peopleList()}</div>`;
 }
@@ -1540,9 +1613,9 @@ function peopleList() {
   if (!list.length) return `<div class="row"><span class="sub">${t('No one matches “{0}”.', esc(app.query))}</span></div>`;
   return list.map(u => `<button class="row ${u.enabled ? '' : 'off'}" data-act="person" data-id="${u.id}">
       ${avatar(u)}<span class="grow"><span class="name" style="display:block">${esc(u.label || t('Unnamed'))}</span>
-      <span class="meta">${u.hasAddr ? `<span>${ic('phone')}${t('Phone')}</span>` : ''}${u.hasPin ? `<span>${ic('key')}${t('PIN')}</span>` : ''}
-        ${!u.hasAddr && !u.hasPin ? `<span>${t('No way in yet')}</span>` : ''}</span></span>
-      ${u.enabled ? '' : `<span class="off-tag">${t('Paused')}</span>`}${ic('chev', 'chev')}</button>`).join('');
+      <span class="meta">${u.hasAddr ? `<span>${ic('phone')}${t('Phone')}</span>` : ''}${u.hasPin ? `<span>${ic('key')}${u.once ? t('One-time PIN') : t('PIN')}</span>` : ''}
+        ${!u.hasAddr && !u.hasPin ? `<span>${u.once ? t('PIN used') : t('No way in yet')}</span>` : ''}</span></span>
+      ${u.enabled || (u.once && !u.hasPin) ? '' : `<span class="off-tag">${t('Paused')}</span>`}${ic('chev', 'chev')}</button>`).join('');
 }
 
 /* ---------- activity ---------- */
@@ -1667,7 +1740,7 @@ function openPerson(id) {
         <input type="checkbox" class="switch" id="pEnabled" ${u.enabled ? 'checked' : ''}></label>
       <div class="row">${tint('phone', 'blue')}<span class="grow"><span class="name" style="display:block">${u.hasAddr ? t('Phone paired') : t('No phone')}</span>
         <span class="meta">${u.hasAddr ? t('Opens when they press the knob nearby') : t('Phones are added by pairing a new person')}</span></span></div>
-      <div class="row">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">${t('PIN')}</span><span class="meta" id="pPinState">${u.hasPin ? t('Set') : t('Not set')}</span></span>
+      <div class="row">${tint('key', 'amber')}<span class="grow"><span class="name" style="display:block">${t('PIN')}</span><span class="meta" id="pPinState">${u.once ? (u.hasPin ? t('One-time PIN') : t('PIN used')) : u.hasPin ? t('Set') : t('Not set')}</span></span>
         <button class="btn ghost" data-act="pinEdit">${u.hasPin ? t('Change') : t('Add PIN')}</button></div>
     </div>
     <div class="field" id="pinBox" hidden><span>${t('New 6-digit PIN')}</span>${pinHTML('pPin', 6, { label: t('New PIN') })}
@@ -1752,7 +1825,7 @@ async function savePerson(btn) {
   if (pin && weak(pin)) return pinError(pinEl, t('Too easy to guess. Pick another.'), err);
   btn.disabled = true;
   try {
-    await knobConn.saveUser({ id, label, enabled, pin: pin || null, clearPin: clearPin && !pin });
+    await knobConn.saveUser({ id, label, enabled, pin: pin || null, clearPin: clearPin && !pin, once: !!u?.once });
     touch(); await loadUsers(); closeSheet(); rerender();
     toast(isNew ? t('{0} added', label || t('Person')) : u && !u.label && label ? t('{0} added', label) : t('Saved'));
   } catch {
@@ -1761,6 +1834,46 @@ async function savePerson(btn) {
     else err.textContent = t('The knob didn’t accept the change. Try again.');
   }
 }
+/* ---------- one-time guest PIN ---------- */
+function randomPin() {
+  for (;;) {
+    const p = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0');
+    if (!weak(p)) return p;
+  }
+}
+async function guestPin(btn) {
+  const id = app.users.find(u => u.once && !u.hasPin)?.id || freeId(app.users); // reuse a spent guest first
+  if (!id) return toast(t('The knob is full. Remove someone first.'));
+  btn.disabled = true;
+  for (let i = 0; i < 3; i++) { // the knob refuses a PIN someone already has: try another
+    const pin = randomPin();
+    try { await knobConn.saveUser({ id, label: t('Guest'), enabled: true, pin, once: true }); }
+    catch { continue; }
+    showGuestPin(pin); touch();
+    try { await loadUsers(); rerender(); } catch { /* the list catches up on the next change */ }
+    return;
+  }
+  btn.disabled = false;
+  toast(t('The knob didn’t accept the change. Try again.'));
+}
+function showGuestPin(pin) {
+  openSheet(t('One-time guest PIN'), `
+    <div class="sh-hero"><div class="guest-pin">${pin}</div><p class="sub">${t('Opens the door once, then stops working.')}</p></div>
+    <div class="stack">
+      ${navigator.share ? `<button class="btn primary block" data-act="shareGuest" data-pin="${pin}">${ic('share')} ${t('Share')}</button>` : ''}
+      <button class="btn ${navigator.share ? 'secondary' : 'primary'} block" data-act="copyGuest" data-pin="${pin}">${ic('copy')} ${t('Copy PIN')}</button>
+    </div>
+    <p class="hint center">${t('Send it now. The knob never shows it again.')}</p>`);
+}
+async function copyGuest({ pin }) {
+  try { await navigator.clipboard.writeText(pin); toast(t('Copied')); }
+  catch { toast(t('Couldn’t copy. Select the PIN by hand.')); }
+}
+async function shareGuest({ pin }) {
+  try { await navigator.share({ text: t('Your door PIN: {0}. Turn the ring to a digit and press to confirm it, 6 times. It works once.', pin) }); }
+  catch (e) { if (e.name !== 'AbortError') toast(t('Couldn’t share. Copy the PIN instead.')); }
+}
+
 async function removePerson() {
   const u = app.users.find(x => x.id === app.edit.id);
   const name = u.label || t('this person');
@@ -1819,6 +1932,9 @@ const actions = {
   add: openAdd,
   addPhone: startPairing,
   addPin: openAddPin,
+  guestPin: (d, btn) => guestPin(btn),
+  copyGuest,
+  shareGuest,
   person: d => openPerson(+d.id),
   closeSheet,
   pinEdit: () => { const b = $('#pinBox'); b.hidden = false; app.edit.clearPin = false; b.querySelector('input').focus(); },
@@ -1846,6 +1962,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet'
 document.documentElement.lang = LANG;
 $('#sheet [data-act="closeSheet"]').setAttribute('aria-label', t('Close'));
 render();
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // opens offline after the first visit
 </script>
 </body>
 </html>
