@@ -187,6 +187,7 @@
           animation:skel 1.2s infinite; border-radius:12px; margin-bottom:8px; }
   @keyframes skel { to { background-position:-200% 0; } }
 
+  .row select { background:var(--surface3); color:inherit; border:0; border-radius:9px; padding:7px 10px; font:inherit; }
   /* switch */
   .switch { appearance:none; -webkit-appearance:none; width:51px; height:31px; border-radius:999px; background:var(--surface3); position:relative;
             transition:background .2s; flex:none; cursor:pointer; margin:0; }
@@ -257,7 +258,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ======================= Protocol (unchanged GATT service) ======================= */
+/* ======================= Protocol ======================= */
 const UUIDS = {
   svc:      '00000001-aa55-119f-8e42-3b7c00104a91',
   session:  '00000001-aa55-119f-8e42-3b7c01104a91',
@@ -270,6 +271,7 @@ const UUIDS = {
   adminPin: '00000001-aa55-119f-8e42-3b7c08104a91',
 };
 const MAX_USERS = 100, SESSION_MS = 5 * 60 * 1000, PAIR_S = 60, LOG_CAP = 1024;
+const SCREEN_OFF_S = [5, 10, 15, 30, 60, 120];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex = bytes => [...bytes].reverse().map(b => b.toString(16).padStart(2, '0')).join(':');
 
@@ -289,7 +291,12 @@ class BleKnob {
     await this.c.time.writeValue(t);
     return this.status();
   }
-  async status() { const dv = await this.c.session.readValue(); return { adminPinSet: dv.getUint8(1) === 1 }; }
+  async status() {
+    const dv = await this.c.session.readValue();
+    // older firmware sends 2 bytes: no settings
+    return { adminPinSet: dv.getUint8(1) === 1, settings: dv.byteLength >= 4 ? { screenOff: dv.getUint8(2), bleOff: dv.getUint8(3) === 1 } : null };
+  }
+  async saveSettings({ screenOff, bleOff }) { await this.c.session.writeValue(new Uint8Array([screenOff, bleOff ? 1 : 0])); }
   async setAdminPin(pin) { await this.c.adminPin.writeValue(new TextEncoder().encode(pin)); }
   async listUsers() {
     // Paged: a BLE value is at most 512 bytes (15 users), so restart the cursor and read until empty.
@@ -339,6 +346,7 @@ class BleKnob {
 class MockKnob {
   constructor(fresh) {
     this.demo = true;
+    this.settings = { screenOff: 10, bleOff: false };
     this.code = fresh ? '2958' : '4821';
     this.adminPin = fresh ? null : '707070';
     const now = Math.floor(Date.now() / 1000);
@@ -368,8 +376,9 @@ class MockKnob {
     await sleep(350);
     if (code !== this.code) throw new Error('code');
     this.log(0, 'admin', 'admin_action');
-    return { adminPinSet: !!this.adminPin };
+    return { adminPinSet: !!this.adminPin, settings: this.settings };
   }
+  async saveSettings(s) { await sleep(250); this.settings = s; this.log(0, 'admin', 'admin_action'); }
   taken(pin, exceptId) { return this.users.some(u => u.id !== exceptId && u.pin === pin); }
   async setAdminPin(pin) {
     await sleep(300);
@@ -413,6 +422,13 @@ class MockKnob {
 /* English is the key; the first browser language we have wins, English otherwise. */
 const I18N = {
 "es": {
+"Power": "Energía",
+"Screen off after": "Apagar pantalla tras",
+"The knob then sleeps until a press or turn": "Después el pomo duerme hasta que lo pulses o gires",
+"{0} s": "{0} s",
+"Bluetooth off in sleep": "Sin Bluetooth en reposo",
+"Uses less power. Opening by phone can take slightly longer.": "Gasta menos energía. Abrir con el teléfono puede tardar un poco más.",
+"Not saved. Try again.": "No se guardó. Inténtalo de nuevo.",
 "Close": "Cerrar",
 "Knob screen": "Pantalla del pomo",
 "PIN": "PIN",
@@ -577,6 +593,13 @@ const I18N = {
 "Will be removed when you save": "Se quitará al guardar"
 },
 "it": {
+"Power": "Energia",
+"Screen off after": "Spegni schermo dopo",
+"The knob then sleeps until a press or turn": "Poi la manopola dorme finché non la premi o la giri",
+"{0} s": "{0} s",
+"Bluetooth off in sleep": "Senza Bluetooth a riposo",
+"Uses less power. Opening by phone can take slightly longer.": "Consuma meno. L’apertura con il telefono può richiedere un po’ di più.",
+"Not saved. Try again.": "Non salvato. Riprova.",
 "Close": "Chiudi",
 "Knob screen": "Schermo della manopola",
 "PIN": "PIN",
@@ -741,6 +764,13 @@ const I18N = {
 "Will be removed when you save": "Verrà rimosso al salvataggio"
 },
 "pt": {
+"Power": "Energia",
+"Screen off after": "Desligar tela após",
+"The knob then sleeps until a press or turn": "Depois o botão dorme até ser pressionado ou girado",
+"{0} s": "{0} s",
+"Bluetooth off in sleep": "Sem Bluetooth em repouso",
+"Uses less power. Opening by phone can take slightly longer.": "Gasta menos energia. Abrir com o celular pode demorar um pouco mais.",
+"Not saved. Try again.": "Não salvo. Tente de novo.",
 "Close": "Fechar",
 "Knob screen": "Tela do botão",
 "PIN": "PIN",
@@ -905,6 +935,13 @@ const I18N = {
 "Will be removed when you save": "Será removido ao salvar"
 },
 "zh": {
+"Power": "电源",
+"Screen off after": "自动熄屏时间",
+"The knob then sleeps until a press or turn": "之后旋钮休眠，按下或转动即可唤醒",
+"{0} s": "{0} 秒",
+"Bluetooth off in sleep": "休眠时关闭蓝牙",
+"Uses less power. Opening by phone can take slightly longer.": "更省电，但用手机开门可能稍慢。",
+"Not saved. Try again.": "未保存，请重试。",
 "Close": "关闭",
 "Knob screen": "旋钮屏幕",
 "PIN": "PIN",
@@ -1069,6 +1106,13 @@ const I18N = {
 "Will be removed when you save": "保存后将移除"
 },
 "uk": {
+"Power": "Живлення",
+"Screen off after": "Вимикати екран через",
+"The knob then sleeps until a press or turn": "Потім ручка спить, доки її не натиснуть або повернуть",
+"{0} s": "{0} с",
+"Bluetooth off in sleep": "Без Bluetooth уві сні",
+"Uses less power. Opening by phone can take slightly longer.": "Менше споживання. Відкриття телефоном може тривати трохи довше.",
+"Not saved. Try again.": "Не збережено. Спробуйте ще раз.",
 "Close": "Закрити",
 "Knob screen": "Екран ручки",
 "PIN": "PIN",
@@ -1264,6 +1308,7 @@ const IC = {
   alert: '<path d="M12 3.5 2.5 20.5h19z"/><path d="M12 10v4.5M12 17.6v.1"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -1403,7 +1448,7 @@ pinInput.code = v => { const k = $('#codeKnob'); if (k) k.innerHTML = knob('admi
 pinDone.code = async (v, pin) => {
   try {
     const st = await knobConn.auth(v);
-    app.code = v; touch();
+    app.code = v; app.settings = st.settings; touch();
     if (!st.adminPinSet) { app.view = 'setup'; app.setupFirst = ''; render(); return; }
     await loadUsers();
     app.view = 'main'; render();
@@ -1572,6 +1617,13 @@ function viewSettings() {
       <div class="row">${tint('users', 'green')}<span class="grow"><span class="name" style="display:block">${t('People')}</span><span class="meta">${t('Phones and PINs')}</span></span><span class="val">${t('{0} of {1}', app.users.length, MAX_USERS)}</span></div>
       <div class="row">${tint('activity', 'gray')}<span class="grow"><span class="name" style="display:block">${t('Activity log')}</span><span class="meta">${t('Keeps the latest {0} events', LOG_CAP.toLocaleString())}</span></span><span class="val">${app.log ? app.log.length : '—'}</span></div>
     </div>
+    ${app.settings ? `<div class="sec-title">${t('Power')}</div>
+    <div class="group">
+      <label class="row">${tint('moon', 'blue')}<span class="grow"><span class="name" style="display:block">${t('Screen off after')}</span><span class="meta">${t('The knob then sleeps until a press or turn')}</span></span>
+        <select id="sScreen" data-setting>${SCREEN_OFF_S.map(s => `<option value="${s}" ${s === app.settings.screenOff ? 'selected' : ''}>${t('{0} s', s)}</option>`).join('')}</select></label>
+      <label class="row">${tint('bt', 'blue')}<span class="grow"><span class="name" style="display:block">${t('Bluetooth off in sleep')}</span><span class="meta">${t('Uses less power. Opening by phone can take slightly longer.')}</span></span>
+        <input type="checkbox" class="switch" id="sBle" data-setting ${app.settings.bleOff ? 'checked' : ''}></label>
+    </div>` : ''}
     <div class="sec-title">${t('Session')}</div>
     <div class="group">
       <div class="row">${tint('shield', 'gray')}<span class="grow"><span class="name" style="display:block">${t('Admin session')}</span>
@@ -1579,6 +1631,12 @@ function viewSettings() {
       <button class="row" data-act="end" style="color:var(--red)">${tint('logout', 'red')}<span class="grow name">${t('End session')}</span></button>
     </div>
     <p class="footnote">${t('Works in Chrome on a computer or Android, and in the Bluefy browser on iPhone.')}</p>`;
+}
+
+async function saveSettings() {
+  const s = { screenOff: +$('#sScreen').value, bleOff: $('#sBle').checked };
+  try { await knobConn.saveSettings(s); app.settings = s; touch(); toast(t('Saved')); }
+  catch { toast(t('Not saved. Try again.')); rerender(); }
 }
 
 /* ---------- sheets ---------- */
@@ -1781,6 +1839,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (el && actions[el.dataset.act]) actions[el.dataset.act](el.dataset, el);
 });
+document.addEventListener('change', e => { if (e.target.matches('[data-setting]')) saveSettings(); });
 $('#backdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('open') && !$('.dialog')) closeSheet(); });
 
